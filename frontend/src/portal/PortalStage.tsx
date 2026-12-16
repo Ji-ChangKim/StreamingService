@@ -141,6 +141,7 @@ export const PortalStage = memo(function PortalStage({ profiles, timezone, loadi
       </div>
 
       <div className="vd-spotlight-wrap is-loaded">
+        <p className="vd-spotlight-label">{t("다가오는 데뷔 스포트라이트")}</p>
         <PlatformMiniSpotlight
           currentLang={language}
           allEvents={events}

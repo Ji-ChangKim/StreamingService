@@ -38,8 +38,8 @@
   padding: 24px var(--vd-page-gutter) 0;
 }
 .vd .vd-home-intro { padding: 0 0 16px; }
-.vd .vd-home-intro h1 { font-size: 32px; line-height: 1.4; }
-.vd .vd-home-intro p { max-width: 640px; margin: 16px auto 0; font-size: 14px; line-height: 1.8; }
+.vd .vd-home-intro h1 { font-size: clamp(40px, 6vw, 60px); line-height: 1.15; }
+.vd .vd-home-intro p { max-width: 520px; margin: 16px auto 0; font-size: 14px; line-height: 1.75; color: #334155; word-break: keep-all; overflow-wrap: break-word; text-wrap: balance; }
 .vd .vd-home-actions { gap: 16px; margin: 16px 0 0; }
 .vd .vd-home-counts { gap: 16px; margin: 0 auto 16px; }
 .vd .vd-home-counts > div { min-width: 112px; padding: 8px 16px; }
@@ -202,7 +202,8 @@
   .vd .vd-register-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
   .vd { --vd-page-gutter: 16px; --vd-card-padding: 16px; --vd-layout-gap: 16px; }
   .vd .vd-heading { padding: 24px 0; gap: 16px; }
-  .vd .vd-heading h1, .vd .vd-home-intro h1 { font-size: 24px; }
+  .vd .vd-heading h1 { font-size: 24px; }
+  .vd .vd-home-intro h1 { font-size: 32px; }
   .vd .vd-section { margin-top: 24px; }
   .vd .vd-section-heading { margin-bottom: 16px; }
   .vd .vd-section-heading h2 { font-size: 20px; }
