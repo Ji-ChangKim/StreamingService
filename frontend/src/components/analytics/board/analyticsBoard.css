@@ -53,9 +53,9 @@
 .ab-stat-main strong { font-size: 30px; }
 .ab-stats .ab-delta { margin-left: 8px; }
 .ab-section h2 { margin: 0; font-size: 17px; font-weight: 700; }
-.ab-section-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.ab-section-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: nowrap; min-height: 36px; }
 .ab-note { margin: 0; font-size: 13px; color: var(--ab-sub); }
-.ab-seg { display: flex; gap: 8px; background: var(--ab-seg); border-radius: 10px; padding: 8px; }
+.ab-seg { display: flex; gap: 8px; background: var(--ab-seg); border-radius: 10px; padding: 8px; flex-shrink: 0; white-space: nowrap; }
 .ab-seg button { height: 34px; padding: 0 16px; border: 0; border-radius: 7px; background: transparent; color: var(--ab-text); font-size: 13px; font-weight: 600; }
 .ab-seg button[aria-pressed='true'] { background: #fff; color: var(--ab-ink); font-weight: 700; }
 .ab-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--ab-sub); }
@@ -267,7 +267,10 @@
 /* 섹션 머리: 파랑 아이브로(섹션 이름) + 결론 문장 h2급 */
 .ab .ab-section h2 { font-size: 11px; font-weight: 750; color: var(--ab-bar); letter-spacing: .025em; }
 .ab-insight { margin: 8px 0 0; font-size: 20px; font-weight: 750; letter-spacing: -0.035em; line-height: 1.35; color: var(--ab-ink); }
-.ab-section-head { margin-bottom: 8px; align-items: flex-start; }
+.ab-section-head { margin-bottom: 8px; align-items: center; }
+.ab-opportunity-box { background: #F1F5FC; border-radius: 10px; padding: 16px; }
+.ab-opportunity-line { margin: 8px 0 0; font-size: 13px; line-height: 1.6; color: var(--ab-text); }
+.ab-opportunity-line strong, .ab-opportunity-line b { color: var(--ab-ink); }
 .ab-brief h2 { font-size: 11px; color: var(--ab-bar); }
 /* 시안: 패널 안 요약 문단은 14px, 줄 높이 1.75, 굵은 부분만 먹색 */
 .ab-brief .ab-lede { margin: 0; font-size: 14px; line-height: 1.75; font-weight: 400; color: var(--ab-text); }

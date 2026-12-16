@@ -53,10 +53,23 @@ export function AnalyticsBoardPage({ path, onNavigate }: { path: string; onNavig
     const points = trend.filter((p) => p.chzzk !== null);
     if (!points.length) return '';
     const top = points.reduce((a, b) => ((b.chzzk || 0) > (a.chzzk || 0) ? b : a));
-    if (trendTab === 'today' || trendTab === 'yesterday') return `${trendTab === 'today' ? '오늘은' : '어제는'} ${top.label}에 가장 많이 봤어요 (${people(top.chzzk)})`;
     const low = points.reduce((a, b) => ((b.chzzk || 0) < (a.chzzk || 0) ? b : a));
+    if (trendTab === 'today' || trendTab === 'yesterday') {
+      const ratio = (low.chzzk || 0) > 0 ? Math.round(((top.chzzk || 0) / (low.chzzk || 1)) * 10) / 10 : 0;
+      const ratioText = ratio >= 1.2 ? ` · 최저 시간보다 ${ratio}배 많아요` : '';
+      return `${trendTab === 'today' ? '오늘은' : '어제는'} ${top.label}에 가장 많이 봤어요 (${people(top.chzzk)}${ratioText})`;
+    }
     return `${top.label}에 가장 많고 ${low.label}에 가장 적었어요 (하루 평균 ${people(top.chzzk)} · ${people(low.chzzk)})`;
   })();
+  const relaxedOpportunity = useMemo(() => {
+    const nowGames = data?.games.now || [];
+    const relaxed = nowGames
+      .filter((g) => g.competition === '여유' && g.broadcasts >= 2)
+      .sort((a, b) => (b.viewers / Math.max(1, b.broadcasts)) - (a.viewers / Math.max(1, a.broadcasts)))[0];
+    if (!relaxed) return null;
+    const avgPerStream = Math.round(relaxed.viewers / Math.max(1, relaxed.broadcasts));
+    return { name: relaxed.name, broadcasts: relaxed.broadcasts, avgPerStream, viewers: relaxed.viewers };
+  }, [data]);
   const channelInsight = (() => {
     if (channels.length < 4) return '';
     const sum = channels.reduce((s, c) => s + c.viewers, 0);
@@ -123,16 +136,25 @@ export function AnalyticsBoardPage({ path, onNavigate }: { path: string; onNavig
         </section>
         {platform === 'SOOP' && data.games.now.length === 0 && <p className="ab-note">SOOP은 지금 방송 분류 정보를 받지 못하고 있어 게임 순위를 보여 드리지 못해요. 방송 중인 채널 순위는 아래에서 볼 수 있어요.</p>}
 
-        {/* ② 흐름과 해석 */}
+        {/* ② 흐름과 해석 (Z-패턴: 좌측 시계열 추이 + 우측 판도·기회 숫자 요약) */}
         <div className="ab-layout">
           {trend.some((p) => p.chzzk !== null) && <section className="ab-section ab-span-2" aria-labelledby="ab-trend">
-            <div className="ab-section-head"><div><h2 id="ab-trend">시청자 추이</h2>{trendInsight && <p className="ab-insight">{trendInsight}</p>}</div><Seg label="기간" value={trendTab} onChange={setTrendTab} options={[['today', '오늘'], ['yesterday', '어제', needDays(coverage, 1)], ['d7', '7일', needDays(coverage, 7)], ['d30', '30일', needDays(coverage, 30)]]} /></div>
+            <div className="ab-section-head">
+              <h2 id="ab-trend">시청자 추이</h2>
+              <Seg label="기간" value={trendTab} onChange={setTrendTab} options={[['today', '오늘'], ['yesterday', '어제', needDays(coverage, 1)], ['d7', '7일', needDays(coverage, 7)], ['d30', '30일', needDays(coverage, 30)]]} />
+            </div>
+            {trendInsight && <p className="ab-insight">{trendInsight}</p>}
             <div className="ab-legend"><span><i style={{ width: 10, height: 10, background: 'var(--ab-bar)', borderRadius: 2 }} />치지직 시청자{trendTab === 'd7' || trendTab === 'd30' ? ' (하루 평균)' : ''}</span>{trend.some((p) => p.usual !== null) && <span><i style={{ width: 14, height: 2, background: 'var(--ab-accent)' }} />평소</span>}</div>
             <ComboChart height={200} maxBarWidth={trendTab === 'd30' ? 18 : 28} items={trend.map((p, i) => ({ key: `${trendTab}-${i}`, bar: p.chzzk, line: p.usual, tip: p.chzzk === null ? `${p.label} 아직 집계 전` : `${p.label} ${people(p.chzzk)}${p.usual ? ` · 평소 ${people(p.usual)}` : ''}`, label: trend.length <= 7 || (trend.length === 24 ? i % 6 === 0 || i === 23 : (trend.length - 1 - i) % 7 === 0) ? p.label : '' }))} />
           </section>}
           <section className="ab-section ab-brief" aria-labelledby="ab-brief">
-            <div><h2 id="ab-brief">지금 판도</h2>{topGame && <p className="ab-insight">{topGame.name}{subjectJosa(topGame.name)} 이끌고 있어요</p>}</div>
+            <div className="ab-section-head"><h2 id="ab-brief">지금 판도</h2></div>
+            {topGame && <p className="ab-insight">{topGame.name}{subjectJosa(topGame.name)} 전체의 {share(topGame.viewers)}%를 모으고 있어요</p>}
             {data.summary && <div className="ab-brief-text"><Lede text={data.summary} /></div>}
+            {relaxedOpportunity && <div className="ab-brief-block ab-opportunity-box">
+              <h3>지금 빈자리 카테고리 <small>경쟁 여유</small></h3>
+              <p className="ab-opportunity-line"><a {...linkProps(gamePath(relaxedOpportunity.name), onNavigate)}><strong>{relaxedOpportunity.name}</strong></a>은 방송 <b>{num(relaxedOpportunity.broadcasts)}개</b>만으로 방송당 평균 <b>{people(relaxedOpportunity.avgPerStream)}</b>이 보고 있어요.</p>
+            </div>}
             {data.rising.length > 0 && <div className="ab-brief-block"><h3>급상승 게임 <small>지난 7일, 그 전 7일 대비</small></h3>
               <ol className="ab-mini-list">{data.rising.slice(0, 3).map((g) => <li key={g.name}><a {...linkProps(gamePath(g.name), onNavigate)}>{g.name}</a><b className="ab-up">▲ {g.growth}%</b></li>)}</ol></div>}
             {data.nonGame.length > 0 && <div className="ab-brief-block"><h3>게임 외 콘텐츠 <small>지금</small></h3>
@@ -140,18 +162,38 @@ export function AnalyticsBoardPage({ path, onNavigate }: { path: string; onNavig
           </section>
         </div>
 
-        {/* ③ 어디에 몰리나: 게임 점유와 순위 */}
-        {(data.games.now.length > 0 || data.games.d7.length > 0) && <section className="ab-section" aria-labelledby="ab-games">
-          <div className="ab-section-head"><div><h2 id="ab-games">인기 게임 순위</h2>{games[0] && <p className="ab-insight">「{games[0].name}」{gameTab === 'now' ? '이 지금' : gameTab === 'today' ? '이 오늘' : '이 최근 7일'} 게임 시청자의 {gameShare(games[0].viewers)}%를 모으고 있어요</p>}</div><Seg label="기간" value={gameTab} onChange={setGameTab} options={[['now', '지금'], ['today', '오늘'], ['d7', '7일', needDays(coverage, 7)]]} /></div>
-          {games.length > 0 && <ShareBar items={games.slice(0, 5).map((g) => ({ key: g.name, label: g.name, value: g.viewers }))} other={games.slice(5).reduce((sum, g) => sum + g.viewers, 0)} />}
-          <div className="ab-legend"><span><i style={{ width: 10, height: 10, background: 'var(--ab-bar)', borderRadius: 2 }} />시청자{gameTab === 'now' ? '' : ' (시간당 평균)'}</span><span><i style={{ width: 14, height: 2, background: 'var(--ab-accent)' }} />방송 수</span></div>
-          {games.length ? <ComboChart height={170} lineMax={gameMaxCount} minColWidth={92} items={games.map((g, i) => ({ key: g.name, bar: g.viewers, line: g.broadcasts, tip: `${g.name} · ${people(g.viewers)} · 방송 ${num(g.broadcasts)}개`, label: <a className="ab-col-label" {...linkProps(gamePath(g.name), onNavigate)}><b>{i + 1}. {g.name}</b><small>방송 {num(g.broadcasts)}개</small><em className={`ab-comp ab-comp-${g.competition === '경쟁 없음' ? 'none' : g.competition}`}>{COMPETITION_NOTE[g.competition]}</em>{gameTab !== 'today' && <Move value={g.rankChange} />}</a> }))} /> : <p className="ab-note">이 기간에 집계된 게임이 없어요.</p>}
-          <p className="ab-note">여유·보통·혼잡: 방송당 시청자를 같은 시각 모든 게임의 가운데 값과 비교했어요. 여유일수록 새 방송이 시청자를 모으기 쉬워요.</p>
-        </section>}
+        {/* ③ 어디에 몰리나: 게임 점유 + 방송 태그 2단 비교 (Z-패턴 하단) */}
+        <div className={data.tags.length > 0 && (data.games.now.length > 0 || data.games.d7.length > 0) ? 'ab-pair' : ''}>
+          {(data.games.now.length > 0 || data.games.d7.length > 0) && <section className="ab-section" aria-labelledby="ab-games">
+            <div className="ab-section-head">
+              <h2 id="ab-games">인기 게임 순위</h2>
+              <Seg label="기간" value={gameTab} onChange={setGameTab} options={[['now', '지금'], ['today', '오늘'], ['d7', '7일', needDays(coverage, 7)]]} />
+            </div>
+            {games[0] && <p className="ab-insight">「{games[0].name}」{gameTab === 'now' ? '이 지금' : gameTab === 'today' ? '이 오늘' : '이 최근 7일'} 게임 시청자의 {gameShare(games[0].viewers)}%를 모으고 있어요</p>}
+            {games.length > 0 && <ShareBar items={games.slice(0, 5).map((g) => ({ key: g.name, label: g.name, value: g.viewers }))} other={games.slice(5).reduce((sum, g) => sum + g.viewers, 0)} />}
+            <div className="ab-legend"><span><i style={{ width: 10, height: 10, background: 'var(--ab-bar)', borderRadius: 2 }} />시청자{gameTab === 'now' ? '' : ' (시간당 평균)'}</span><span><i style={{ width: 14, height: 2, background: 'var(--ab-accent)' }} />방송 수</span></div>
+            {games.length ? <ComboChart height={170} lineMax={gameMaxCount} minColWidth={92} items={games.map((g, i) => ({ key: g.name, bar: g.viewers, line: g.broadcasts, tip: `${g.name} · ${people(g.viewers)} · 방송 ${num(g.broadcasts)}개`, label: <a className="ab-col-label" {...linkProps(gamePath(g.name), onNavigate)}><b>{i + 1}. {g.name}</b><small>방송 {num(g.broadcasts)}개</small><em className={`ab-comp ab-comp-${g.competition === '경쟁 없음' ? 'none' : g.competition}`}>{COMPETITION_NOTE[g.competition]}</em>{gameTab !== 'today' && <Move value={g.rankChange} />}</a> }))} /> : <p className="ab-note">이 기간에 집계된 게임이 없어요.</p>}
+            <p className="ab-note">여유·보통·혼잡: 방송당 시청자를 같은 시각 모든 게임의 가운데 값과 비교했어요. 여유일수록 새 방송이 시청자를 모으기 쉬워요.</p>
+          </section>}
+
+          {data.tags.length > 0 && <section className="ab-section" aria-labelledby="ab-tags">
+            <div className="ab-section-head">
+              <h2 id="ab-tags">방송 태그 순위</h2>
+              <span className="ab-note">치지직 방송 태그 · 지금</span>
+            </div>
+            <p className="ab-insight">#{data.tags[0].tag} 태그 방송에 {people(data.tags[0].viewers)}이 모여 있고, 가장 많이 쓰인 태그는 #{[...data.tags].sort((a, b) => b.broadcasts - a.broadcasts)[0].tag}예요</p>
+            <div className="ab-legend"><span><i style={{ width: 10, height: 10, background: 'var(--ab-bar)', borderRadius: 2 }} />태그 시청자</span><span><i style={{ width: 14, height: 2, background: 'var(--ab-accent)' }} />태그 방송 수</span></div>
+            <ComboChart height={170} lineMax={tagMaxCount} minColWidth={80} items={data.tags.map((t, i) => ({ key: t.tag, bar: t.viewers, line: t.broadcasts, tip: `#${t.tag} · ${people(t.viewers)} · 방송 ${t.broadcasts}개`, label: <a className="ab-col-label" {...linkProps(tagPath(t.tag), onNavigate)}><b>{i + 1}. #{t.tag}</b><small>방송 {t.broadcasts}개</small></a> }))} />
+          </section>}
+        </div>
 
         {/* ④ 누가 모으나: 채널 TOP */}
         {data.channels.length > 0 && <section className="ab-section" aria-labelledby="ab-channels">
-          <div className="ab-section-head"><div><h2 id="ab-channels">실시간 채널 순위</h2>{channelInsight && <p className="ab-insight">{channelInsight}</p>}</div><Seg label="채널 범위" value={channelTab} onChange={setChannelTab} options={[['all', '전체'], ['vtuber', '버튜버만']]} /></div>
+          <div className="ab-section-head">
+            <h2 id="ab-channels">실시간 채널 순위</h2>
+            <Seg label="채널 범위" value={channelTab} onChange={setChannelTab} options={[['all', '전체'], ['vtuber', '버튜버만']]} />
+          </div>
+          {channelInsight && <p className="ab-insight">{channelInsight}</p>}
           {channels.length ? <>
             <ol className="ab-podium">{channels.slice(0, 3).map((c, i) => <li key={c.channelKey} className={`ab-podium-${i + 1}`}>
               <span className="ab-podium-rank">{i + 1}</span>
@@ -166,12 +208,7 @@ export function AnalyticsBoardPage({ path, onNavigate }: { path: string; onNavig
           </> : <p className="ab-note">지금 방송 중인 버튜버가 순위에 없어요.</p>}
         </section>}
 
-        {/* ⑤ 어떤 방송인가: 태그 */}
-        {data.tags.length > 0 && <section className="ab-section" aria-labelledby="ab-tags">
-          <div className="ab-section-head"><div><h2 id="ab-tags">방송 태그 순위</h2><p className="ab-insight">#{data.tags[0].tag} 태그 방송에 시청자가 가장 많고, 가장 흔한 태그는 #{[...data.tags].sort((a, b) => b.broadcasts - a.broadcasts)[0].tag}예요</p></div><span className="ab-note">치지직 방송 태그 · 지금</span></div>
-          <div className="ab-legend"><span><i style={{ width: 10, height: 10, background: 'var(--ab-bar)', borderRadius: 2 }} />태그 시청자</span><span><i style={{ width: 14, height: 2, background: 'var(--ab-accent)' }} />태그 방송 수</span></div>
-          <ComboChart height={150} lineMax={tagMaxCount} minColWidth={80} items={data.tags.map((t, i) => ({ key: t.tag, bar: t.viewers, line: t.broadcasts, tip: `#${t.tag} · ${people(t.viewers)} · 방송 ${t.broadcasts}개`, label: <a className="ab-col-label" {...linkProps(tagPath(t.tag), onNavigate)}><b>{i + 1}. #{t.tag}</b><small>방송 {t.broadcasts}개</small></a> }))} />
-        </section>}
+        {/* ⑤ 태그 섹션은 위 2단 비교 그리드에 통합됨 */}
       </>}
 
       <p className="ab-foot">숫자를 어떻게 셌는지 궁금하다면 <a {...linkProps('/analytics/method', onNavigate)}>집계 기준</a>을 확인하세요.</p>
