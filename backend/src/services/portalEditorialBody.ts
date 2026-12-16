@@ -110,6 +110,16 @@ export function profileStoryBody(profile: PortalProfile, language: 'ko' | 'ja' |
       agency ? text('{0} 소속이에요.', [agency]) : '',
     ].filter(Boolean);
     parts.push(`<section><h2>${text('데뷔 이야기')}</h2><p>${lines.join(' ')}</p></section>`);
+  } else {
+    const platform = translatePortalText(PORTAL_PLATFORMS.find((item) => item.id === profile.platform)?.label || profile.platform, language);
+    const agency = profileAgencyName(profile.agency);
+    const tags = contentTags(profile).slice(0, 3);
+    const lines = [
+      tags.length ? text('{0} {1} 방송을 주로 하는 {2} 버튜버예요.', [topicName(profile.displayName, language), tags.join('·'), platform]) : text('{0} {1} 버튜버예요.', [topicName(profile.displayName, language), platform]),
+      profile.languages?.length ? text('{0}로 방송해요.', [profile.languages.join('·')]) : '',
+      agency ? text('{0} 소속이에요.', [agency]) : '',
+    ].filter(Boolean);
+    if (lines.length) parts.push(`<section><h2>${text('데뷔 이야기')}</h2><p>${lines.join(' ')}</p></section>`);
   }
   const k = channel30?.kpis;
   if (channel30 && k && k.broadcasts > 0) {

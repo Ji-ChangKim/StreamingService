@@ -48,7 +48,7 @@ export function PortalAvatar({ profile, large = false }: { profile: Pick<PortalP
   usePortalLocale(); // 언어 변경은 화면 상태를 유지한 채 문구만 갱신한다.
 
   const [broken, setBroken] = useState(false);
-  return <div className={`vd-avatar ${large ? 'vd-avatar-large' : ''}`}>{profile.avatarUrl && !broken ? <img src={portalWebUrl(profile.avatarUrl)} alt="" loading="lazy" onError={() => setBroken(true)} /> : <span>{profile.displayName.slice(0, 1)}</span>}</div>;
+  return <div className={`vd-avatar ${large ? 'vd-avatar-large' : ''}`}>{profile.avatarUrl && !broken ? <img src={portalWebUrl(profile.avatarUrl)} alt={`${profile.displayName}`} loading="lazy" onError={() => setBroken(true)} /> : <span>{profile.displayName.slice(0, 1)}</span>}</div>;
 }
 
 // 일정 상태에 따라 확정 시각과 미정 안내를 구분한다.

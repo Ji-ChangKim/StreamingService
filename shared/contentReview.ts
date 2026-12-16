@@ -62,6 +62,7 @@ export function publicProfileView(profile: PortalProfile): PortalProfile {
 // 소개를 보강하거나 방송 기록이 쌓이면 자동으로 다시 포함된다.
 export const PROFILE_INDEX_OWN_CHARS = 100;
 export const PROFILE_INDEX_OWN_CHARS_WITH_RECORD = 50;
+export const PROFILE_INDEX_OWN_CHARS_ACTIVE = 15;
 export const PROFILE_INDEX_BROADCASTS_30D = 5;
 export function profileOwnTextLength(profile: PortalProfile): number {
   const details = profile.details;
@@ -70,7 +71,9 @@ export function profileOwnTextLength(profile: PortalProfile): number {
 }
 export function isProfileIndexable(profile: PortalProfile, broadcasts30 = 0): boolean {
   const own = profileOwnTextLength(profile);
-  return own >= PROFILE_INDEX_OWN_CHARS || (own >= PROFILE_INDEX_OWN_CHARS_WITH_RECORD && broadcasts30 >= PROFILE_INDEX_BROADCASTS_30D);
+  return own >= PROFILE_INDEX_OWN_CHARS
+    || (own >= PROFILE_INDEX_OWN_CHARS_WITH_RECORD && broadcasts30 >= 1)
+    || (own >= PROFILE_INDEX_OWN_CHARS_ACTIVE && broadcasts30 >= PROFILE_INDEX_BROADCASTS_30D);
 }
 // 예전 이름. 방송 기록 없이 판단할 때(사이트맵 기록 조회 실패 등) 쓴다.
 export function isThinProfile(profile: PortalProfile): boolean { return !isProfileIndexable(profile, 0); }

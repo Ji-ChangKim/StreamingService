@@ -1,4 +1,5 @@
-import { PORTAL_INDEX_PATHS, pageStructuredData } from '../../../shared/siteSeo';
+import { PORTAL_INDEX_PATHS, SITE_ORIGIN, pageStructuredData, type DebutStructuredItem } from '../../../shared/siteSeo';
+import { profileExcerpt } from '../../../shared/portalEditorial';
 import { sitemapEntry } from './sitemapEntry';
 import { portalEditorialBody } from './portalEditorialBody';
 import { PortalProfile } from '../../../shared/portal';
@@ -24,7 +25,20 @@ export function renderPortalPage(html: string, url: URL, profile?: PortalProfile
     .replace(/<meta\b[^>]*(?:name="(?:title|description|robots|twitter:[^"]+)"|property="og:[^"]+")[^>]*>/g, '')
     .replace(/<link\b[^>]*rel="(?:canonical|alternate)"[^>]*>/g, '')
     .replace(/<script\b[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/g, '');
-  html = html.replace('</head>', `<meta name="description" content="${esc(seo.description)}"><meta name="robots" content="${seo.robots}"><link rel="canonical" href="${esc(seo.canonical)}"><meta property="og:title" content="${esc(seo.title)}"><meta property="og:description" content="${esc(seo.description)}"><meta property="og:url" content="${esc(seo.canonical)}"><meta property="og:image" content="${esc(seo.image)}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(seo.title)}"><meta name="twitter:description" content="${esc(seo.description)}"><meta name="twitter:image" content="${esc(seo.image)}"><script type="application/ld+json">${activityJson(pageStructuredData(seo))}</script></head>`);
+  const publicProfiles = profiles.filter(isPublicProfile);
+  const debutItems: DebutStructuredItem[] = (seo.path === '/' || seo.path === '/creators')
+    ? publicProfiles
+        .filter((item) => item.dateState === 'FIXED' && Number.isFinite(Date.parse(item.startAtUtc)))
+        .sort((a, b) => b.startAtUtc.localeCompare(a.startAtUtc))
+        .slice(0, 10)
+        .map((item) => ({
+          name: item.displayName,
+          url: `${SITE_ORIGIN}/creator/${encodeURIComponent(item.slug)}`,
+          startDate: item.startAtUtc,
+          description: profileExcerpt(item, 120),
+        }))
+    : [];
+  html = html.replace('</head>', `<meta name="description" content="${esc(seo.description)}"><meta name="robots" content="${seo.robots}"><link rel="canonical" href="${esc(seo.canonical)}"><meta property="og:title" content="${esc(seo.title)}"><meta property="og:description" content="${esc(seo.description)}"><meta property="og:url" content="${esc(seo.canonical)}"><meta property="og:image" content="${esc(seo.image)}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(seo.title)}"><meta name="twitter:description" content="${esc(seo.description)}"><meta name="twitter:image" content="${esc(seo.image)}"><script type="application/ld+json">${activityJson(pageStructuredData(seo, debutItems))}</script></head>`);
   // 홈·소개 목록은 화면이 전체 소개 목록을 받아야 그려진다. 자바스크립트가 뜨기를 기다리지 않고 목록 요청을 바로 시작한다.
   // 주소는 frontend/src/portal/portalApi.ts의 fetchPublicProfiles와 같아야 같은 요청으로 재사용된다.
   // 버튜버 상세는 위쪽 상태 카드·숫자 4개가 채널 통계(7·30일)를 기다린다. 주소는 frontend/src/portal/ProfileInsights.tsx의 loadBoard와 같아야 한다.

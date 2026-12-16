@@ -30,7 +30,39 @@ export function siteRobots(hostname: string): string {
   return hostname === 'vdebut.live' ? PRODUCTION_ROBOTS : 'User-agent: *\nDisallow: /\n';
 }
 
-// 공개된 제목·설명·대표 주소만 구조화 정보에 사용한다.
-export function pageStructuredData(seo: { title: string; description: string; canonical: string }) {
-  return { '@context': 'https://schema.org', '@type': 'WebPage', name: seo.title, description: seo.description, url: seo.canonical };
+export interface DebutStructuredItem {
+  name: string;
+  url: string;
+  startDate?: string;
+  description?: string;
+}
+
+// 공개된 제목·설명·대표 주소와 예정 데뷔 목록을 구조화 정보에 사용한다.
+export function pageStructuredData(
+  seo: { title: string; description: string; canonical: string },
+  debutItems: DebutStructuredItem[] = []
+) {
+  const webPage = { '@context': 'https://schema.org', '@type': 'WebPage', name: seo.title, description: seo.description, url: seo.canonical };
+  if (!debutItems.length) return webPage;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebPage', name: seo.title, description: seo.description, url: seo.canonical },
+      {
+        '@type': 'ItemList',
+        name: seo.title,
+        itemListElement: debutItems.map((item, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          item: {
+            '@type': item.startDate ? 'BroadcastEvent' : 'Person',
+            name: item.name,
+            url: item.url,
+            ...(item.startDate ? { startDate: item.startDate, isLiveBroadcast: true } : {}),
+            ...(item.description ? { description: item.description } : {}),
+          },
+        })),
+      },
+    ],
+  };
 }
