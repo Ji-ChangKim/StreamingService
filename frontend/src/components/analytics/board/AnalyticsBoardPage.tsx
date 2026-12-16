@@ -151,14 +151,16 @@ export function AnalyticsBoardPage({ path, onNavigate }: { path: string; onNavig
             <div className="ab-section-head"><h2 id="ab-brief">지금 판도</h2></div>
             {topGame && <p className="ab-insight">{topGame.name}{subjectJosa(topGame.name)} 전체의 {share(topGame.viewers)}%를 모으고 있어요</p>}
             {data.summary && <div className="ab-brief-text"><Lede text={data.summary} /></div>}
-            {relaxedOpportunity && <div className="ab-brief-block ab-opportunity-box">
-              <h3>지금 빈자리 카테고리 <small>경쟁 여유</small></h3>
-              <p className="ab-opportunity-line"><a {...linkProps(gamePath(relaxedOpportunity.name), onNavigate)}><strong>{relaxedOpportunity.name}</strong></a>은 방송 <b>{num(relaxedOpportunity.broadcasts)}개</b>만으로 방송당 평균 <b>{people(relaxedOpportunity.avgPerStream)}</b>이 보고 있어요.</p>
-            </div>}
-            {data.rising.length > 0 && <div className="ab-brief-block"><h3>급상승 게임 <small>지난 7일, 그 전 7일 대비</small></h3>
-              <ol className="ab-mini-list">{data.rising.slice(0, 3).map((g) => <li key={g.name}><a {...linkProps(gamePath(g.name), onNavigate)}>{g.name}</a><b className="ab-up">▲ {g.growth}%</b></li>)}</ol></div>}
-            {data.nonGame.length > 0 && <div className="ab-brief-block"><h3>게임 외 콘텐츠 <small>지금</small></h3>
-              <ol className="ab-mini-list">{data.nonGame.slice(0, 3).map((g) => <li key={g.name}><span>{g.name}</span><b>{people(g.viewers)}</b></li>)}</ol></div>}
+            <div className="ab-brief-grid">
+              {relaxedOpportunity && <div className="ab-brief-block ab-opportunity-box">
+                <h3>지금 빈자리 카테고리 <small>경쟁 여유</small></h3>
+                <p className="ab-opportunity-line"><a {...linkProps(gamePath(relaxedOpportunity.name), onNavigate)}><strong>{relaxedOpportunity.name}</strong></a>은 방송 <b>{num(relaxedOpportunity.broadcasts)}개</b>만으로 방송당 평균 <b>{people(relaxedOpportunity.avgPerStream)}</b>이 보고 있어요.</p>
+              </div>}
+              {data.rising.length > 0 && <div className="ab-brief-block"><h3>급상승 게임 <small>지난 7일, 그 전 7일 대비</small></h3>
+                <ol className="ab-mini-list">{data.rising.slice(0, 3).map((g) => <li key={g.name}><a {...linkProps(gamePath(g.name), onNavigate)}>{g.name}</a><b className="ab-up">▲ {g.growth}%</b></li>)}</ol></div>}
+              {data.nonGame.length > 0 && <div className="ab-brief-block"><h3>게임 외 콘텐츠 <small>지금</small></h3>
+                <ol className="ab-mini-list">{data.nonGame.slice(0, 3).map((g) => <li key={g.name}><span>{g.name}</span><b>{people(g.viewers)}</b></li>)}</ol></div>}
+            </div>
           </section>
         </div>
 
