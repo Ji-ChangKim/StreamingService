@@ -1,7 +1,7 @@
 /* 로고·헤더 높이·본문·Footer를 유지하고 상단 메뉴만 정리한다. */
 .vd-header .vd-desktop-nav {
   align-items: center;
-  gap: 30px;
+  gap: 24px;
 }
 
 /* 아이콘 없이도 44px 클릭 영역과 일정한 글자 위치를 확보한다. */
@@ -57,6 +57,6 @@
 }
 
 @media (max-width: 800px) {
-  .vd-header .vd-desktop-nav { gap: 18px; }
+  .vd-header .vd-desktop-nav { gap: 16px; }
   .vd-header .vd-desktop-nav > a { font-size: 13px; }
 }

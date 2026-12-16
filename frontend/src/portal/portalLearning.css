@@ -2,67 +2,67 @@
 .vd-learning{min-width:0}
 
 /* 이번 주 데뷔 소식: 에디토리얼 위클리 보드 */
-.vd-weekly-board{background:#ffffff;border:1px solid #e2e8f0;border-radius:18px;padding:26px 28px;box-shadow:0 4px 20px -2px rgba(15,23,42,0.04);margin-bottom:36px}
-.vd-weekly-header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:1px solid #f1f5f9;padding-bottom:18px;margin-bottom:20px}
-.vd-weekly-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#2563eb;background:#eff6ff;padding:4px 10px;border-radius:999px;margin-bottom:8px}
-.vd-weekly-title-wrap h2{font-size:20px;font-weight:800;color:#0f172a;margin:0 0 4px}
+.vd-weekly-board{background:#ffffff;border:1px solid #e2e8f0;border-radius:18px;padding:24px 24px;box-shadow:0 4px 20px -2px rgba(15,23,42,0.04);margin-bottom:24px}
+.vd-weekly-header{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;border-bottom:1px solid #f1f5f9;padding-bottom:16px;margin-bottom:24px}
+.vd-weekly-badge{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:#2563eb;background:#eff6ff;padding:8px 8px;border-radius:999px;margin-bottom:8px}
+.vd-weekly-title-wrap h2{font-size:20px;font-weight:800;color:#0f172a;margin:0 0 8px}
 .vd-weekly-dates{font-size:12px;color:#64748b;margin:0}
 .vd-weekly-platform-chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.vd-weekly-chip{display:inline-flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:999px;padding:5px 12px;font-size:11px;color:#334155}
-.vd-weekly-chip strong{color:#2563eb;font-weight:800;margin-left:2px}
-.vd-weekly-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.vd-weekly-item{display:flex;align-items:flex-start;gap:14px;background:#f8fafc;border:1px solid #f1f5f9;border-radius:14px;padding:14px;transition:all .18s ease}
+.vd-weekly-chip{display:inline-flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:999px;padding:8px 16px;font-size:11px;color:#334155}
+.vd-weekly-chip strong{color:#2563eb;font-weight:800;margin-left:8px}
+.vd-weekly-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.vd-weekly-item{display:flex;align-items:flex-start;gap:16px;background:#f8fafc;border:1px solid #f1f5f9;border-radius:14px;padding:16px;transition:all .18s ease}
 .vd-weekly-item:hover{background:#ffffff;border-color:#cbd5e1;box-shadow:0 6px 16px -2px rgba(15,23,42,0.06);transform:translateY(-2px)}
 .vd-weekly-item .vd-avatar{width:56px;height:56px;border-radius:16px;flex-shrink:0}
 .vd-weekly-info{min-width:0;flex:1}
-.vd-weekly-item-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.vd-weekly-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .vd-weekly-time{font-size:11px;font-weight:700;color:#2563eb;font-variant-numeric:tabular-nums}
-.vd-weekly-name h3{font-size:15px;font-weight:750;color:#0f172a;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vd-weekly-name h3{font-size:15px;font-weight:750;color:#0f172a;margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vd-weekly-name:hover h3{color:#2563eb}
 .vd-weekly-desc{font-size:11px;color:#64748b;line-height:1.6;margin:0;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .vd-weekly-note{font-size:11px;color:#94a3b8;margin:16px 0 0;text-align:right}
-.vd-weekly-empty{font-size:13px;color:#64748b;text-align:center;padding:32px 0;margin:0}
+.vd-weekly-empty{font-size:13px;color:#64748b;text-align:center;padding:24px 0;margin:0}
 
 /* 가이드 카드 */
-.vd-learning-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.vd-learning-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .vd-guide-card{background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;display:flex;flex-direction:column;transition:all .18s ease}
 .vd-guide-card:hover{border-color:#93c5fd;box-shadow:0 8px 24px -4px rgba(37,99,235,0.08);transform:translateY(-2px)}
-.vd-guide-card-icon{width:36px;height:36px;border-radius:10px;background:#eff6ff;color:#2563eb;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px}
-.vd-guide-card h3{font-size:16px;font-weight:750;color:#0f172a;line-height:1.4;margin:0 0 10px}
-.vd-guide-card p{font-size:13px;color:#64748b;line-height:1.75;margin:0 0 18px;flex:1}
-.vd-guide-link{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#2563eb!important;margin-top:auto}
+.vd-guide-card-icon{width:36px;height:36px;border-radius:10px;background:#eff6ff;color:#2563eb;display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px}
+.vd-guide-card h3{font-size:16px;font-weight:750;color:#0f172a;line-height:1.4;margin:0 0 8px}
+.vd-guide-card p{font-size:13px;color:#64748b;line-height:1.75;margin:0 0 16px;flex:1}
+.vd-guide-link{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#2563eb!important;margin-top:auto}
 .vd-guide-link:hover{text-decoration:underline}
 
 @media(max-width:768px){
   .vd-weekly-grid{grid-template-columns:1fr}
-  .vd-weekly-board{padding:18px}
+  .vd-weekly-board{padding:16px}
   .vd-learning-grid{grid-template-columns:1fr}
-  .vd-guide-card{padding:18px}
+  .vd-guide-card{padding:16px}
 }
 
 .vd-guide-container {
   width: 100%;
   max-width: 100%;
   margin: 0;
-  padding: 0 0 48px;
+  padding: 0 0 24px;
 }
 
 /* 상단 퀵 앵커 내비게이션 (2열/3열 반응형 그리드 칩) */
 .vd-guide-index-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0 0 32px;
+  gap: 16px;
+  margin: 0 0 24px;
 }
 
 .vd-guide-index-card {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 14px;
-  padding: 12px 16px;
+  padding: 16px 16px;
   text-decoration: none;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -83,7 +83,7 @@
   font-weight: 800;
   color: #2563eb;
   background: #eff6ff;
-  padding: 3px 8px;
+  padding: 8px 8px;
   border-radius: 6px;
   white-space: nowrap;
   flex-shrink: 0;
@@ -114,15 +114,15 @@
 .vd-guide-list {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 24px;
 }
 
 .vd-guide-article {
-  scroll-margin-top: 88px;
+  scroll-margin-top: 24px;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 20px;
-  padding: 32px 36px;
+  padding: 24px 24px;
   box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -140,23 +140,23 @@
 .vd-guide-category-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-size: 11.5px;
   font-weight: 800;
   letter-spacing: -0.01em;
   color: #2563eb;
   background: #eff6ff;
   border: 1px solid #dbeafe;
-  padding: 4px 10px;
+  padding: 8px 8px;
   border-radius: 999px;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .vd-guide-card-head h2 {
   font-size: 22px;
   font-weight: 800;
   color: #0f172a;
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   letter-spacing: -0.025em;
   line-height: 1.35;
 }
@@ -175,14 +175,14 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
-  margin: 20px 0 24px;
+  margin: 24px 0 24px;
 }
 
 .vd-search-platform-card {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 14px;
-  padding: 18px 20px;
+  padding: 16px 24px;
   display: flex;
   flex-direction: column;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.02);
@@ -198,9 +198,9 @@
 .vd-search-platform-header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-  padding-bottom: 10px;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
   border-bottom: 1px solid #e2e8f0;
 }
 
@@ -222,7 +222,7 @@
 .vd-search-platform-body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .vd-search-field-label {
@@ -230,14 +230,14 @@
   font-size: 11.5px;
   font-weight: 700;
   color: #64748b;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   letter-spacing: -0.01em;
 }
 
 .vd-search-tag-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .vd-search-tag-chip {
@@ -248,7 +248,7 @@
   color: #1e40af;
   background: #eff6ff;
   border: 1px solid #dbeafe;
-  padding: 3px 8px;
+  padding: 8px 8px;
   border-radius: 6px;
   white-space: nowrap;
 }
@@ -257,7 +257,7 @@
   background: #ffffff;
   border: 1px solid #f1f5f9;
   border-radius: 8px;
-  padding: 10px 12px;
+  padding: 8px 16px;
 }
 
 .vd-search-inner-text {
@@ -273,14 +273,14 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
-  margin: 20px 0 24px;
+  margin: 24px 0 24px;
 }
 
 .vd-branch-card {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 14px;
-  padding: 20px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
 }
@@ -293,8 +293,8 @@
 .vd-branch-header {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
 .vd-branch-pill {
@@ -302,7 +302,7 @@
   font-weight: 800;
   color: #475569;
   background: #e2e8f0;
-  padding: 2px 8px;
+  padding: 8px 8px;
   border-radius: 6px;
   white-space: nowrap;
 }
@@ -332,7 +332,7 @@
 .vd-step-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -341,7 +341,7 @@
 .vd-step-item {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 16px;
   font-size: 13.5px;
   color: #334155;
   line-height: 1.65;
@@ -360,7 +360,7 @@
   font-size: 11.5px;
   font-weight: 800;
   flex-shrink: 0;
-  margin-top: 1px;
+  margin-top: 8px;
 }
 
 .vd-step-badge.highlight {
@@ -370,14 +370,14 @@
 
 /* 일반 섹션 전용 스텝 블록 스타일 */
 .vd-guide-steps-wrap {
-  margin: 18px 0 20px;
+  margin: 16px 0 24px;
 }
 
 .vd-standard-steps .vd-step-item {
   background: #f8fafc;
   border: 1px solid #f1f5f9;
   border-radius: 12px;
-  padding: 12px 16px;
+  padding: 16px 16px;
   font-size: 14px;
   transition: all 0.15s ease;
 }
@@ -394,11 +394,11 @@
 
 /* 실제 서비스 화면 스크린샷 래퍼 & 캡션 */
 .vd-guide-media-wrap {
-  margin: 20px 0 24px;
+  margin: 24px 0 24px;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 16px;
-  padding: 14px;
+  padding: 16px;
   box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.04);
 }
 
@@ -424,7 +424,7 @@
   font-size: 12.5px;
   font-weight: 700;
   color: #475569;
-  margin-top: 10px;
+  margin-top: 8px;
   text-align: center;
   line-height: 1.5;
 }
@@ -435,18 +435,18 @@
   border: 1px solid #e2e8f0;
   border-left: 3px solid #2563eb;
   border-radius: 10px;
-  padding: 14px 18px;
+  padding: 16px 16px;
   font-size: 13px;
   color: #1e293b;
   line-height: 1.65;
-  margin: 18px 0 22px;
+  margin: 16px 0 24px;
   word-break: keep-all;
 }
 
 .vd-tip-box strong {
   color: #0f172a;
   font-weight: 750;
-  margin-right: 4px;
+  margin-right: 8px;
 }
 
 /* 카드 하단 액션 버튼 푸터 */
@@ -454,7 +454,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding-top: 18px;
+  padding-top: 16px;
   margin-top: 8px;
   border-top: 1px solid #f1f5f9;
 }
@@ -465,7 +465,7 @@
   gap: 8px;
   font-size: 13.5px;
   font-weight: 700;
-  padding: 9px 20px;
+  padding: 8px 24px;
   border-radius: 10px;
   text-decoration: none;
   transition: all 0.18s ease;
@@ -474,7 +474,7 @@
 /* 페이지 최하단 안내 푸터 */
 .vd-guide-page-footer {
   text-align: center;
-  padding: 32px 16px 16px;
+  padding: 24px 16px 16px;
   margin-top: 24px;
   border-top: 1px solid #e2e8f0;
 }
@@ -489,7 +489,7 @@
   color: #2563eb;
   font-weight: 700;
   text-decoration: underline;
-  margin-left: 4px;
+  margin-left: 8px;
 }
 
 /* 모바일 & 태블릿 반응형 브레이크포인트 */
@@ -501,14 +501,14 @@
 
 @media (max-width: 640px) {
   .vd-guide-container {
-    padding: 0 0 36px;
+    padding: 0 0 24px;
   }
   .vd-guide-index-grid {
     grid-template-columns: 1fr;
     gap: 8px;
   }
   .vd-guide-article {
-    padding: 22px 18px;
+    padding: 24px 16px;
     border-radius: 16px;
   }
   .vd-guide-card-head h2 {
@@ -517,10 +517,10 @@
   .vd-search-platform-grid,
   .vd-registration-branches {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 16px;
   }
   .vd-standard-steps .vd-step-item {
-    padding: 10px 12px;
+    padding: 8px 16px;
     font-size: 13px;
   }
   .vd-guide-card-footer {
