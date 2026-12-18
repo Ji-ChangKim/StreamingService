@@ -1,0 +1,25 @@
+-- Update Soribe (soribe-chzzk) separated CHZZK channel URL and debut schedule (2027-01-09 14:00 KST)
+
+DELETE FROM portal_profile_channels
+WHERE channel_key = 'CHZZK:cfbd73f80a2254b0cf9353a32c7ac395';
+
+INSERT INTO portal_profile_channels (channel_key, slug)
+VALUES ('CHZZK:38d7ccde73ccb147559abaaa5faec5d0', 'soribe-chzzk')
+ON CONFLICT(channel_key) DO UPDATE SET slug = excluded.slug;
+
+UPDATE portal_profiles
+SET channel_url = 'https://chzzk.naver.com/38d7ccde73ccb147559abaaa5faec5d0',
+    data = '{"slug":"soribe-chzzk","displayName":"소리베","description":"구름 너머에서 찾아온 아가씨 콘셉트로 2027년 1월 9일 오후 2시 치지직에서 데뷔하는 소리베입니다.","avatarUrl":"","platform":"CHZZK","channelUrl":"https://chzzk.naver.com/38d7ccde73ccb147559abaaa5faec5d0","countryCode":"KR","languages":[],"tags":[],"agency":"","xUrl":"https://x.com/s3orrybe","debutKind":"FIRST_DEBUT","dateState":"FIXED","debutDate":"2027-01-09","debutTime":"14:00","timezone":"Asia/Seoul","startAtUtc":"2027-01-09T05:00:00.000Z","targetMonth":"2027-01","ownerVerified":false,"source":"REGISTERED","noticeUrl":"https://chzzk.naver.com/38d7ccde73ccb147559abaaa5faec5d0","headline":"버튜버 데뷔","contentReview":{"state":"APPROVED","snapshot":"{\"agency\":\"\",\"avatarUrl\":\"\",\"channelUrl\":\"https://chzzk.naver.com/38d7ccde73ccb147559abaaa5faec5d0\",\"countryCode\":\"KR\",\"dateState\":\"FIXED\",\"debutDate\":\"2027-01-09\",\"debutKind\":\"FIRST_DEBUT\",\"debutTime\":\"14:00\",\"description\":\"구름 너머에서 찾아온 아가씨 콘셉트로 2027년 1월 9일 오후 2시 치지직에서 데뷔하는 소리베입니다.\",\"displayName\":\"소리베\",\"headline\":\"버튜버 데뷔\",\"languages\":[],\"noticeUrl\":\"https://chzzk.naver.com/38d7ccde73ccb147559abaaa5faec5d0\",\"platform\":\"CHZZK\",\"slug\":\"soribe-chzzk\",\"startAtUtc\":\"2027-01-09T05:00:00.000Z\",\"tags\":[],\"targetMonth\":\"2027-01\",\"timezone\":\"Asia/Seoul\",\"xUrl\":\"https://x.com/s3orrybe\"}","reviewedAt":"2026-12-18T09:20:00.000Z"}}',
+    updated_at = '2026-12-18T09:20:00.000Z'
+WHERE slug = 'soribe-chzzk';
+
+INSERT OR REPLACE INTO portal_profile_history (id, slug, before_data, after_data, reason, admin_hash, created_at)
+VALUES (
+  'hist_0070_soribe_chzzk_update',
+  'soribe-chzzk',
+  '{"slug":"soribe-chzzk","displayName":"소리베","description":"구름 너머에서 찾아온 아가씨 콘셉트로 2026년 12월 19일 오후 2시 치지직에서 데뷔하는 소리베입니다.","avatarUrl":"","platform":"CHZZK","channelUrl":"https://chzzk.naver.com/cfbd73f80a2254b0cf9353a32c7ac395","countryCode":"KR","languages":[],"tags":[],"agency":"","xUrl":"https://x.com/s3orrybe","debutKind":"FIRST_DEBUT","dateState":"FIXED","debutDate":"2026-12-19","debutTime":"14:00","timezone":"Asia/Seoul","startAtUtc":"2026-12-19T05:00:00.000Z","targetMonth":"2026-12","ownerVerified":false,"source":"REGISTERED","noticeUrl":"https://x.com/s3orrybe/status/2121775440129929404","headline":"버튜버 데뷔","contentReview":{"state":"APPROVED","snapshot":"{\"agency\":\"\",\"avatarUrl\":\"\",\"channelUrl\":\"https://chzzk.naver.com/cfbd73f80a2254b0cf9353a32c7ac395\",\"countryCode\":\"KR\",\"dateState\":\"FIXED\",\"debutDate\":\"2026-12-19\",\"debutKind\":\"FIRST_DEBUT\",\"debutTime\":\"14:00\",\"description\":\"구름 너머에서 찾아온 아가씨 콘셉트로 2026년 12월 19일 오후 2시 치지직에서 데뷔하는 소리베입니다.\",\"displayName\":\"소리베\",\"headline\":\"버튜버 데뷔\",\"languages\":[],\"noticeUrl\":\"https://x.com/s3orrybe/status/2121775440129929404\",\"platform\":\"CHZZK\",\"slug\":\"soribe-chzzk\",\"startAtUtc\":\"2026-12-19T05:00:00.000Z\",\"tags\":[],\"targetMonth\":\"2026-12\",\"timezone\":\"Asia/Seoul\",\"xUrl\":\"https://x.com/s3orrybe\"}","reviewedAt":"2026-11-24T11:00:00.000Z"}}',
+  '{"slug":"soribe-chzzk","displayName":"소리베","description":"구름 너머에서 찾아온 아가씨 콘셉트로 2027년 1월 9일 오후 2시 치지직에서 데뷔하는 소리베입니다.","avatarUrl":"","platform":"CHZZK","channelUrl":"https://chzzk.naver.com/38d7ccde73ccb147559abaaa5faec5d0","countryCode":"KR","languages":[],"tags":[],"agency":"","xUrl":"https://x.com/s3orrybe","debutKind":"FIRST_DEBUT","dateState":"FIXED","debutDate":"2027-01-09","debutTime":"14:00","timezone":"Asia/Seoul","startAtUtc":"2027-01-09T05:00:00.000Z","targetMonth":"2027-01","ownerVerified":false,"source":"REGISTERED","noticeUrl":"https://chzzk.naver.com/38d7ccde73ccb147559abaaa5faec5d0","headline":"버튜버 데뷔","contentReview":{"state":"APPROVED","snapshot":"{\"agency\":\"\",\"avatarUrl\":\"\",\"channelUrl\":\"https://chzzk.naver.com/38d7ccde73ccb147559abaaa5faec5d0\",\"countryCode\":\"KR\",\"dateState\":\"FIXED\",\"debutDate\":\"2027-01-09\",\"debutKind\":\"FIRST_DEBUT\",\"debutTime\":\"14:00\",\"description\":\"구름 너머에서 찾아온 아가씨 콘셉트로 2027년 1월 9일 오후 2시 치지직에서 데뷔하는 소리베입니다.\",\"displayName\":\"소리베\",\"headline\":\"버튜버 데뷔\",\"languages\":[],\"noticeUrl\":\"https://chzzk.naver.com/38d7ccde73ccb147559abaaa5faec5d0\",\"platform\":\"CHZZK\",\"slug\":\"soribe-chzzk\",\"startAtUtc\":\"2027-01-09T05:00:00.000Z\",\"tags\":[],\"targetMonth\":\"2027-01\",\"timezone\":\"Asia/Seoul\",\"xUrl\":\"https://x.com/s3orrybe\"}","reviewedAt":"2026-12-18T09:20:00.000Z"}}',
+  '소리베 치지직 채널 분리 주소(38d7ccde73ccb147559abaaa5faec5d0) 및 데뷔 일정(2027-01-09 14:00 KST) 변경 반영 (0070)',
+  'migration-0070',
+  '2026-12-18T09:20:00.000Z'
+);
