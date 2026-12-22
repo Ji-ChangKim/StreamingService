@@ -25,8 +25,6 @@ const SubmissionStatusPage = lazy(() => import('./RequestPages').then((module) =
 const PortalAbout = lazy(() => import('./InfoPages').then((module) => ({ default: module.PortalAbout })));
 const PortalContact = lazy(() => import('./InfoPages').then((module) => ({ default: module.PortalContact })));
 const PortalAdmin = lazy(() => import('./PortalAdmin').then((module) => ({ default: module.PortalAdmin })));
-// 기존 신청서·일괄 등록·버튜버 관리 화면도 같은 운영자 주소에서 보존한다.
-const AdminCmsPage = lazy(() => import('../components/pages/AdminCmsPage').then((module) => ({ default: module.AdminCmsPage })));
 const PortalStatistics = lazy(() => import('./PortalStatistics').then((module) => ({ default: module.PortalStatistics })));
 const PrivacyPage = lazy(() => import('../components/pages/PrivacyPage').then((module) => ({ default: module.PrivacyPage })));
 const TermsPage = lazy(() => import('../components/pages/TermsPage').then((module) => ({ default: module.TermsPage })));
@@ -82,7 +80,7 @@ export function PortalApp() {
   else if (path === '/about') content = <PortalAbout onNavigate={navigate} />;
   else if (path === '/guide') content = <PortalGuide onNavigate={navigate} />;
   else if (path === '/contact') content = <PortalContact onNavigate={navigate} />;
-  else if (path === '/admin') content = <><div className="vd-actions"><PortalLink to="/admin" onNavigate={navigate} className={`vd-button ${!location.includes('view=portal') ? 'is-active' : ''}`}>{t("통합 데뷔 심사 & 버튜버 관리")}</PortalLink><PortalLink to="/admin?view=portal" onNavigate={navigate} className={`vd-button ${location.includes('view=portal') ? 'is-active' : ''}`}>{t("콘텐츠 검토·문의 접수")}</PortalLink></div>{new URLSearchParams(location.split('?')[1]).get('view') === 'portal' ? <PortalAdmin onRefreshProfiles={refresh} /> : <AdminCmsPage onNavigateHome={() => navigate('/')} />}</>;
+  else if (path === '/admin') content = <PortalAdmin onRefreshProfiles={refresh} />;
   else if (path === '/privacy') content = <PrivacyPage currentLang={language} onNavigateHome={() => navigate('/')} />;
   else if (path === '/terms') content = <TermsPage currentLang={language} secureManagement onNavigateHome={() => navigate('/')} />;
   if (!content) content = <PortalState pageHeading title={t("페이지를 찾을 수 없어요")} description={t("주소를 확인하거나 데뷔 캘린더에서 새로운 만남을 찾아보세요.")} action={<PortalLink to="/" onNavigate={navigate} className="vd-button vd-primary">{t("데뷔 캘린더로")}</PortalLink>} />;

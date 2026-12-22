@@ -1632,3 +1632,113 @@ export async function handleDiscordInteraction(body: any, env: any): Promise<any
     data: { content: '지원하지 않는 요청입니다.' },
   };
 }
+
+export interface PortalAdminRequestNotification {
+  id: string;
+  kind: string;
+  slug: string;
+  payload: Record<string, unknown>;
+}
+
+const REQUEST_KIND_LABELS: Record<string, string> = {
+  DEBUT: '신규 데뷔 등록',
+  PROFILE: '버튜버 프로필 등록',
+  CLAIM: '채널 소유권 요청',
+  CONTACT: '정보 제보 · 문의 · 응원',
+};
+
+/**
+ * 포털 신규 접수 건에 대한 운영자 알림 Embed 생성
+ */
+function buildAdminPortalRequestEmbed(info: PortalAdminRequestNotification) {
+  const { id, kind, slug, payload } = info;
+  const kindLabel = REQUEST_KIND_LABELS[kind] || kind;
+  const displayName = String(payload.displayName || slug || '미입력');
+  const platform = String(payload.platform || '');
+  const debutDate = String(payload.debutDate || '');
+  const debutTime = String(payload.debutTime || '');
+  const channelUrl = String(payload.channelUrl || '');
+  const summary = String(payload.description || payload.message || payload.value || payload.reason || '').slice(0, 180);
+
+  const fields: Array<{ name: string; value: string; inline?: boolean }> = [
+    { name: '요청 유형', value: kindLabel, inline: true },
+    { name: '대상 / 이름', value: displayName, inline: true },
+  ];
+
+  if (platform) fields.push({ name: '플랫폼', value: platform, inline: true });
+  if (debutDate) fields.push({ name: '데뷔 일정', value: debutTime ? `${debutDate} ${debutTime}` : debutDate, inline: true });
+  if (channelUrl) fields.push({ name: '채널 주소', value: channelUrl, inline: false });
+  if (summary) fields.push({ name: '내용 요약', value: summary, inline: false });
+
+  fields.push({ name: '검토 페이지', value: `${VDEBUT_WEB_BASE}/admin`, inline: false });
+
+  return {
+    title: `📩 새 포털 접수: ${kindLabel}`,
+    color: 0x2563eb,
+    fields,
+    footer: { text: `접수 ID: ${id}` },
+    timestamp: new Date().toISOString(),
+  };
+}
+
+/**
+ * 포털 신규 등록·제보·문의 접수 시 운영자 전용 디스코드 채널로 알림 발송
+ */
+export async function notifyAdminPortalRequest(
+  botToken: string,
+  channelId: string,
+  info: PortalAdminRequestNotification
+): Promise<boolean> {
+  if (!botToken || !channelId) return false;
+  const embed = buildAdminPortalRequestEmbed(info);
+  return sendDiscordChannelMessage(botToken, channelId, { embeds: [embed] });
+}
+
+export interface PortalAdminApprovalNotification {
+  requestId: string;
+  kind: string;
+  slug: string;
+  displayName: string;
+  platform: string;
+  debutDate: string;
+  debutTime: string;
+  channelUrl: string;
+  verifiedInDb: boolean;
+}
+
+/**
+ * 포털 승인·등록 완료 시 상세페이지 링크 및 DB 검증 결과 Embed 생성
+ */
+function buildAdminPortalApprovedEmbed(info: PortalAdminApprovalNotification) {
+  const detailUrl = `${VDEBUT_WEB_BASE}/creator/${encodeURIComponent(info.slug)}`;
+  const scheduleText = info.debutDate
+    ? (info.debutTime ? `${info.debutDate} ${info.debutTime}` : `${info.debutDate} (시간 미정)`)
+    : '미정';
+
+  return {
+    title: `✅ 등록 완료 및 공개 검증: ${info.displayName}`,
+    color: info.verifiedInDb ? 0x16a34a : 0xd97706,
+    fields: [
+      { name: '버튜버 상세페이지', value: detailUrl, inline: false },
+      { name: '플랫폼', value: info.platform || '미정', inline: true },
+      { name: '데뷔 일정', value: scheduleText, inline: true },
+      { name: 'DB 공개 검증', value: info.verifiedInDb ? '정상 공개 확인됨' : '공개 상태 재확인 필요', inline: true },
+      ...(info.channelUrl ? [{ name: '방송국 주소', value: info.channelUrl, inline: false }] : []),
+    ],
+    footer: { text: `접수 ID: ${info.requestId} · 유형: ${info.kind}` },
+    timestamp: new Date().toISOString(),
+  };
+}
+
+/**
+ * 포털 승인 완료 후 #데뷔-알림 채널에 상세페이지 링크 및 검증 결과 발송
+ */
+export async function notifyAdminPortalApproved(
+  botToken: string,
+  channelId: string,
+  info: PortalAdminApprovalNotification
+): Promise<boolean> {
+  if (!botToken || !channelId) return false;
+  const embed = buildAdminPortalApprovedEmbed(info);
+  return sendDiscordChannelMessage(botToken, channelId, { embeds: [embed] });
+}

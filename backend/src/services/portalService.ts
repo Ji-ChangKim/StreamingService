@@ -5,7 +5,7 @@ import { cleanProfilePresentation } from '../../../shared/profilePresentation';
 import { readProfileBroadcast } from './portalProfileDetail';
 import { readProfileChannelMedia } from './portalChannelMedia';
 import { cleanWikiParticipation } from '../../../shared/wikiParticipation';
-import { broadcastNewDebutToDiscord } from './discordBotService';
+import { broadcastNewDebutToDiscord, notifyAdminPortalRequest, notifyAdminPortalApproved } from './discordBotService';
 import { portalProfileEvent } from './unifiedEventService';
 export { readPortalProfiles, readPortalProfileBySlug, readPublicPortalProfiles, readPublicPortalProfilesBetween, readPublicPortalProfileBySlug } from './portalProfileRepository';
 import { Hono } from 'hono';
@@ -15,7 +15,7 @@ import { generateCleanSlug } from '../utils/slugUtils';
 import { PortalPlatform, PortalProfile, PortalRequest, RequestKind, PORTAL_PLATFORMS, PORTAL_TIMEZONES, REGISTRATION_REGIONS, portalChannelKey, portalChannelUrl, portalWebUrl, portalUtc } from '../../../shared/portal';
 import { checkRegisteredChannel } from './portalChannelDuplicateService';
 
-type PortalBindings = { DB: D1Database; PORTAL_ENABLED?: string; DISCORD_BOT_TOKEN?: string };
+type PortalBindings = { DB: D1Database; PORTAL_ENABLED?: string; DISCORD_BOT_TOKEN?: string; DISCORD_ADMIN_CHANNEL_ID?: string };
 // 최대 12개 영상과 소식·팬 안내를 담되 요청 전체 크기는 제한한다.
 const PORTAL_BODY_LIMIT = 65536;
 type RequestRow = { id: string; kind: RequestKind; status: PortalRequest['status']; slug: string; payload: string; token_hash: string; note: string; created_at: string };
@@ -265,6 +265,12 @@ portalApi.post('/requests', async (c) => {
     if (registration && await c.env.DB.prepare('SELECT request_id FROM portal_pending_channels WHERE channel_key=?').bind(channelKey).first()) return c.json({ error: '이미 검토 중인 채널입니다. 정보 변경은 문의로 알려주세요.' }, 409);
     throw error;
   }
+  if (c.env.DISCORD_BOT_TOKEN && c.env.DISCORD_ADMIN_CHANNEL_ID) {
+    c.executionCtx.waitUntil(
+      notifyAdminPortalRequest(c.env.DISCORD_BOT_TOKEN, c.env.DISCORD_ADMIN_CHANNEL_ID, { id, kind, slug, payload })
+        .catch((error) => console.error('[Portal request admin notification]', String(error)))
+    );
+  }
   return c.json({ id, token }, 201);
 });
 
@@ -428,6 +434,22 @@ portalApi.post('/admin/requests/:id/decision', async (c) => {
   if (published && row.kind === 'DEBUT' && c.env.DISCORD_BOT_TOKEN && new URL(c.req.url).hostname === 'vdebut.live') {
     const event = portalProfileEvent(published);
     if (event) c.executionCtx.waitUntil(broadcastNewDebutToDiscord(c.env.DB, c.env.DISCORD_BOT_TOKEN, event).catch((error) => console.error('[Portal approval notification]', String(error))));
+  }
+  if (published && c.env.DISCORD_BOT_TOKEN && c.env.DISCORD_ADMIN_CHANNEL_ID) {
+    c.executionCtx.waitUntil((async () => {
+      const verified = Boolean(await readPublicPortalProfileBySlug(c.env.DB, slug));
+      await notifyAdminPortalApproved(c.env.DB ? c.env.DISCORD_BOT_TOKEN! : '', c.env.DISCORD_ADMIN_CHANNEL_ID!, {
+        requestId: row.id,
+        kind: row.kind,
+        slug,
+        displayName: published.displayName || slug,
+        platform: published.platform || '',
+        debutDate: published.debutDate || '',
+        debutTime: published.debutTime || '',
+        channelUrl: published.channelUrl || '',
+        verifiedInDb: verified,
+      });
+    })().catch((error) => console.error('[Portal approval admin notification]', String(error))));
   }
   return c.json({ success: true, slug });
 });
