@@ -56,3 +56,27 @@ test('날짜 포맷터는 동일 조건에서 재사용하고 최대 24개만 �
     assert.equal(created, 26);
   } finally { Intl.DateTimeFormat = original; }
 });
+
+test('연말 주간 건수·예정자와 1월 2일 선택은 같은 날짜와 필터를 사용한다', () => {
+  const { buildCalendarIndex, calendarRange, filterPortalProfiles } = load('../src/portal/calendarIndex.ts');
+  const fixed = { slug: 'a', countryCode: 'KR', platform: 'SOOP', dateState: 'FIXED', startAtUtc: '2027-01-02T01:00:00Z' };
+  const items = [fixed, { ...fixed, slug: 'b', platform: 'CHZZK', dateState: 'TIME_TBD', debutDate: '2027-01-02', startAtUtc: '' },
+    { ...fixed, slug: 'c', startAtUtc: '2027-01-03T01:00:00Z' }, { ...fixed, slug: 'd', countryCode: 'JP' },
+    { ...fixed, slug: 'e', dateState: 'DATE_TBD', targetMonth: '2027-01' }];
+  const range = (day, zone = 'Asia/Seoul', platform = 'ALL', country = 'KR', view = 'week') =>
+    calendarRange(buildCalendarIndex(filterPortalProfiles(items, platform, country), zone), day, view, '2026-12-31');
+  const week = range('2026-12-31');
+  assert.equal(week.count, 2);
+  assert.deepEqual(week.ordered.map(p => p.slug), ['a', 'b']);
+  assert.deepEqual(week, range('2027-01-02'));
+  assert.equal(range('2026-12-31', 'Asia/Tokyo', 'CHZZK').count, 1);
+  assert.equal(range('2026-12-31', 'Asia/Seoul', 'SOOP', 'JP').count, 1);
+  assert.equal(range('2026-12-31', 'Asia/Seoul', 'ALL', 'ALL').count, 3);
+  for (const tz of ['America/Los_Angeles', 'America/New_York']) {
+    assert.equal(range('2026-12-31', tz).count, 3);
+    const index = buildCalendarIndex(items, tz);
+    assert.equal(index.days.get('a'), '2027-01-01');
+    assert.equal(index.days.get('b'), '2027-01-02');
+  }
+  assert.equal(range('2027-01-02', 'Asia/Seoul', 'ALL', 'KR', 'month').undecided.length, 1);
+});

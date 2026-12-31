@@ -196,6 +196,16 @@
   .vd .vd-home-intro p { font-size: 14px!important; }
 }
 
+/* 긴 번역에서도 태블릿 메뉴와 등록 버튼을 한 줄에 유지한다. */
+@media (min-width: 640px) and (max-width: 759px) {
+  .vd:is(:lang(en), :lang(ja)) .vd-header-inner { padding-inline: 16px; gap: 8px; }
+  .vd:is(:lang(en), :lang(ja)) .vd-desktop-nav { gap: 8px; }
+  .vd:is(:lang(en), :lang(ja)) .vd-desktop-nav a { font-size: 12px; }
+  .vd:is(:lang(en), :lang(ja)) .vd-header-actions > .vd-button { padding-inline: 8px; }
+  .vd:is(:lang(en), :lang(ja)) .vd-register-short { display: inline; }
+  .vd:is(:lang(en), :lang(ja)) .vd-register-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+}
+
 @media (max-width: 639px) {
   /* 번역이 긴 언어도 등록 버튼과 메뉴가 좁은 헤더 안에 함께 들어가게 한다. */
   .vd .vd-register-short { display: inline; }

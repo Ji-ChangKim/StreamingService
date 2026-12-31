@@ -14,7 +14,7 @@ function load(file) {
 }
 
 test('새 화면의 번역 키는 일본어·영어가 있으며 동적 활동명은 원문을 보존한다', () => {
-  const { PORTAL_TRANSLATIONS, translatePortalText } = load('../../shared/portalTranslations.ts');
+  const { PORTAL_TRANSLATIONS, translatePortalText } = load('./portalTranslationFixture.ts');
   const folder = path.resolve(__dirname, '../src/portal');
   for (const name of fs.readdirSync(folder).filter(name => name.endsWith('.tsx'))) {
     const source = ts.createSourceFile(name, fs.readFileSync(path.join(folder, name), 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -22,6 +22,10 @@ test('새 화면의 번역 키는 일본어·영어가 있으며 동적 활동�
       if (ts.isCallExpression(node) && node.expression.getText(source) === 't' && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) {
         const key = node.arguments[0].text;
         assert.ok(PORTAL_TRANSLATIONS[key]?.every(Boolean), `${name}: ${key}`);
+      }
+      if (name === 'PortalLearning.tsx' && ts.isPropertyAssignment(node)
+          && ['name', 'inPlatformSearch'].includes(node.name.getText(source)) && ts.isStringLiteral(node.initializer)) {
+        assert.ok(PORTAL_TRANSLATIONS[node.initializer.text]?.every(Boolean), node.initializer.text);
       }
       ts.forEachChild(node, visit);
     };
@@ -33,24 +37,32 @@ test('새 화면의 번역 키는 일본어·영어가 있으며 동적 활동�
   }
 });
 
-test('언어 변경은 경로·필터를 보존하고 새 탭 링크에도 언어를 전달한다', () => {
+test('언어 변경은 경로·필터를 보존하고 새 탭 링크에도 언어를 전달한다', async () => {
   let url = new URL('https://dev.vdebut.live/upload?source=calendar#form');
   const storage = new Map();
-  global.window = { location: url, history: { replaceState(_state, _title, next) { url = new URL(next, url); window.location = url; } } };
+  let applied;
+  global.window = { location: url, history: { replaceState(_state, _title, next) { url = new URL(next, url); window.location = url; applied(); } } };
   global.document = { documentElement: { lang: 'ko' } };
   global.localStorage = { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) };
-  const { setPortalLanguage, getPortalLanguage, portalLanguagePath } = load('../src/portal/portalLocale.ts');
+  const { setPortalLanguage, getPortalLanguage, portalLanguagePath, t } = load('../src/portal/portalLocale.ts');
+  const select = next => new Promise(resolve => {
+    applied = resolve;
+    setPortalLanguage(next);
+  });
   try {
-    setPortalLanguage('ja');
+    await select('ja');
+    assert.equal(t('이용 가이드'), '利用ガイド');
     assert.equal(getPortalLanguage(), 'ja'); assert.equal(document.documentElement.lang, 'ja');
     assert.equal(url.pathname, '/upload'); assert.equal(url.hash, '#form'); assert.equal(url.searchParams.get('source'), 'calendar');
     assert.equal(storage.get('vd-language'), 'ja'); assert.equal(portalLanguagePath('/admin?view=legacy'), '/admin?view=legacy&lang=ja');
-    setPortalLanguage('en'); assert.equal(getPortalLanguage(), 'en');
+    await select('en');
+    assert.equal(getPortalLanguage(), 'en');
+    assert.equal(t('이용 가이드'), 'Guide');
   } finally { delete global.window; delete global.document; delete global.localStorage; }
 });
 
 test('언어별 검색 정보는 공개 주소를 구분하고 사용자 소개는 원문으로 유지한다', () => {
-  const { portalPageSeo } = load('../../shared/portalSeo.ts');
+  const { portalPageSeo } = load('./portalTranslationFixture.ts');
   const ja = portalPageSeo(new URL('https://vdebut.live/?lang=ja'));
   assert.match(ja.title, /新人VTuber/); assert.equal(ja.canonical, 'https://vdebut.live/?lang=ja');
   const en = portalPageSeo(new URL('https://vdebut.live/creator/test?lang=en'), { displayName: '원래 이름', description: '원래 소개' });

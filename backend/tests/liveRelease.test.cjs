@@ -172,6 +172,45 @@ test('새 등록은 기존 CMS 목록·삭제·소개 URL·사이트맵까지 �
   } finally { db.sqlite.close(); }
 });
 
+function loadReleaseSource(file) {
+  const source = path.join(root, file);
+  const loaded = new Module(source, module);
+  loaded._compile(esbuild.buildSync({ entryPoints: [source], bundle: true, platform: 'node', format: 'cjs', write: false }).outputFiles[0].text, source);
+  return loaded.exports;
+}
+
+function creatorLocations(xml) {
+  return [...xml.matchAll(/<loc>https:\/\/vdebut\.live\/creator\/([^<]+)<\/loc>/g)].map(match => match[1]).sort();
+}
+
+// 운영 스냅샷 없이 CI에서도 공개와 검색 노출을 분리해 확인한다.
+test('승인된 짧은 소개는 직접 열리고 긴 소개만 검색되며 미검토 등록은 비공개다', async () => {
+  const { db, call } = await setup();
+  try {
+    const { reviewedProfile } = loadReleaseSource('shared/contentReview.ts');
+    const insert = db.sqlite.prepare('INSERT INTO portal_profiles (slug, channel_url, data) VALUES (?, ?, ?)');
+    for (const slug of ['short', 'rich', 'pending']) {
+      const data = { slug, displayName: '방송인', source: 'REGISTERED', description: '가'.repeat(slug === 'short' ? 99 : 100),
+        platform: 'SOOP', channelUrl: 'https://www.sooplive.com/station/' + slug, avatarUrl: '', tags: [], languages: [],
+        countryCode: 'KR', agency: '', xUrl: '', dateState: 'NONE', debutDate: '', debutTime: '', timezone: 'Asia/Seoul',
+        startAtUtc: '', targetMonth: '', ownerVerified: false };
+      const profile = slug === 'pending' ? data : reviewedProfile(data, 'APPROVED', '2026-12-01T00:00:00Z');
+      insert.run(slug, data.channelUrl, JSON.stringify(profile));
+    }
+    const list = await (await call('/api/v1/portal/profiles')).json();
+    assert.deepEqual(list.profiles.map(p => p.slug).sort(), ['rich', 'short']);
+    const short = await call('/creator/short');
+    assert.equal(short.status, 200);
+    assert.equal(short.headers.get('X-Robots-Tag'), 'noindex, follow');
+    assert.match(await short.text(), /name="robots" content="noindex, follow"/);
+    const rich = await call('/creator/rich');
+    assert.equal(rich.status, 200);
+    assert.match(await rich.text(), /name="robots" content="index, follow"/);
+    assert.equal((await call('/creator/pending')).status, 404);
+    assert.deepEqual(creatorLocations(await (await call('/sitemap.xml')).text()), ['rich']);
+  } finally { db.sqlite.close(); }
+});
+
 const snapshotPath = path.join(root, '.cache/live-release/live-public.json');
 test('기존 원문은 보존하되 미검토 소개는 공개 API·직접 주소·사이트맵에서 제외한다', { skip: !fs.existsSync(snapshotPath) }, async () => {
   const snapshot = JSON.parse(fs.readFileSync(snapshotPath, 'utf8'));
@@ -179,16 +218,24 @@ test('기존 원문은 보존하되 미검토 소개는 공개 API·직접 주�
   try {
     const profiles = await (await call('/api/v1/portal/profiles')).json();
     assert.ok(profiles.profiles.length > 300);
-    const { readPortalProfiles } = (() => { const source = path.join(root, 'backend/src/services/portalProfileRepository.ts'); const loaded = new Module(source, module); loaded._compile(esbuild.buildSync({ entryPoints: [source], bundle: true, platform: 'node', format: 'cjs', write: false }).outputFiles[0].text, source); return loaded.exports; })();
+    const { readPortalProfiles } = loadReleaseSource('backend/src/services/portalProfileRepository.ts');
+    const { isPublicProfile, isProfileIndexable } = loadReleaseSource('shared/contentReview.ts');
+    const { isAutoRegisteredChannelProfile } = loadReleaseSource('shared/portal.ts');
     const raw = await readPortalProfiles(db);
     assert.deepEqual(raw.map(row => row.slug).sort(), snapshot.profiles.map(row => row.slug).sort());
     for (const row of snapshot.profiles) {
       const actual = raw.find(profile => profile.slug === row.slug);
       assert.equal(actual.displayName, row.display_name); assert.equal(actual.startAtUtc, row.start_at_utc);
     }
-    const response = await call('/creator/' + encodeURIComponent(snapshot.profiles[0].slug)); assert.equal(response.status, 200);
+    const visible = raw.filter(row => isPublicProfile(row) && !isAutoRegisteredChannelProfile(row));
+    assert.deepEqual(profiles.profiles.map(row => row.slug).sort(), visible.map(row => row.slug).sort());
+    const response = await call('/creator/' + encodeURIComponent(visible[0].slug));
+    assert.equal(response.status, 200);
     const sitemap = await (await call('/sitemap.xml')).text();
-    assert.ok((sitemap.match(/<loc>https:\/\/vdebut.live\/creator\//g) || []).length > 300);
+    // 스냅샷에는 방송 이력이 없으므로 자체 소개만으로 노출되는 주소 집합을 비교한다.
+    const expected = visible.filter(row => isProfileIndexable(row, 0)).map(row => encodeURIComponent(row.slug)).sort();
+    assert.deepEqual(creatorLocations(sitemap), expected);
+    console.log('snapshot profiles', raw.length, 'public', visible.length, 'indexed', expected.length);
     assert.equal(db.sqlite.prepare('SELECT COUNT(*) AS count FROM portal_requests').get().count, 0);
   } finally { db.sqlite.close(); }
 });

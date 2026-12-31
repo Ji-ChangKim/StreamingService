@@ -40,6 +40,14 @@
   .vd-guide-card{padding:16px}
 }
 
+.vd-guide-container:lang(ja) {
+  overflow-wrap: anywhere;
+}
+.vd-guide-container:lang(ja) p,
+.vd-guide-container:lang(ja) li {
+  word-break: normal;
+}
+
 .vd-guide-container {
   width: 100%;
   max-width: 100%;

@@ -43,12 +43,12 @@ function PlatformFilterContent({ id, label }: { id: string; label: string }) {
 }
 
 // 버튜버 목록 카드는 시안 2(Full-Bleed 200px 대형 비주얼 커버형)로 단일 적용한다.
-export function WikiCreatorCard(props: { profile: PortalProfile; open: (slug: string) => void; favorites: string[]; toggle: (slug: string) => void; now: number; index?: number }) {
+export function WikiCreatorCard(props: { profile: PortalProfile; open: (slug: string) => void; favorites: string[]; toggle: (slug: string) => boolean; now: number; index?: number }) {
   return <WikiCreatorCardContent {...props} />;
 }
 
 // 상세 도감은 등록 정보와 이번 진입의 실제 플랫폼 응답으로만 채운다.
-export function WikiProfileContent({ profile, detail, loading, report, now, favorites, toggle, back, toast, navigate }: { navigate?: (path: string) => void; profile: PortalProfile; detail?: ProfileDetailResponse; loading: boolean; report: () => void; now: number; favorites: string[]; toggle: (slug: string) => void; back: () => void; toast: (text: string) => void }) {
+export function WikiProfileContent({ profile, detail, loading, report, now, favorites, toggle, back, toast, navigate }: { navigate?: (path: string) => void; profile: PortalProfile; detail?: ProfileDetailResponse; loading: boolean; report: () => void; now: number; favorites: string[]; toggle: (slug: string) => boolean; back: () => void; toast: (text: string) => void }) {
   const upcoming = profileDebutPhase(profile, now) === 'UPCOMING' && detail?.broadcast.state !== 'LIVE';
   const initialTab = (): Tab => (!upcoming && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tab') === 'record' ? 'record' : 'intro');
   const [tab, setTabState] = useState<Tab>(initialTab);
@@ -168,7 +168,7 @@ function sortProfiles(list: PortalProfile[], order: SortOrder, now: number): Por
 }
 
 // 목록은 실제 공개 프로필을 검색·필터링하고 시안 2 카드로 깔끔하게 렌더링한다.
-export function WikiDirectoryContent({ profiles, open, favorites, toggle, now, favoritesOnly = false }: { favoritesOnly?: boolean; profiles: PortalProfile[]; open: (slug: string) => void; favorites: string[]; toggle: (slug: string) => void; now: number }) {
+export function WikiDirectoryContent({ profiles, open, favorites, toggle, now, favoritesOnly = false }: { favoritesOnly?: boolean; profiles: PortalProfile[]; open: (slug: string) => void; favorites: string[]; toggle: (slug: string) => boolean; now: number }) {
   const [query, setQuery] = useState('');
   const [platform, setPlatform] = useState('ALL');
   const [sortOrder, setSortOrder] = useState<SortOrder>('UPCOMING');

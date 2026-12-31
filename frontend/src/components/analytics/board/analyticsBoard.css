@@ -365,3 +365,29 @@
 /* 버튜버 상세 '방송 기록' 탭에 넣은 채널 통계 */
 .ab.ab-embedded { background: transparent; }
 .ab.ab-embedded .ab-main { max-width: none; padding: 0; }
+
+/* 그리드 자식이 차트 최소 폭만큼 페이지 전체를 늘리지 않게 한다. */
+.ab .ab-main, .ab .ab-main > *, .ab .ab-section, .ab .ab-pair > * { min-width: 0; }
+.ab p { text-wrap: pretty; }
+.ab .ab-section-head { flex-wrap: wrap; }
+.ab .ab-col-label b { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+.ab .ab-bars, .ab .ab-xlabels { gap: 0; }
+.ab .ab-bars > span { padding-inline: 2px; min-width: 0; }
+.ab .ab-xlabels > div { padding-inline: 2px; }
+.ab .ab-axis, .ab .ab-xlabels, .ab .ab-note, .ab .ab-values { color: #526279; }
+.ab .ab-values { font-size: 14px; }
+.ab .ab-values summary { padding: 12px 0; cursor: pointer; }
+.ab .ab-values ul { padding-left: 20px; line-height: 1.8; }
+.ab :focus-visible { outline: 3px solid var(--ab-bar); outline-offset: 2px; }
+.ab .ab-scope { font-size: 14px; color: #475970; line-height: 1.65; margin: 12px 0 0; }
+@media (max-width: 640px) {
+  .ab .ab-seg button, .ab .ab-filter button, .ab .ab-more { min-height: 44px; }
+}
+
+.ab-board .ab-chart-wrap { padding: 10px 16px 4px 0; }
+.ab-board .ab-chart-wrap:focus-visible { outline-offset: -2px; }
+.ab-board .ab-xlabels > div { position: relative; }
+.ab-board .ab-xlabels > div:last-child { text-align: right; }
+.ab-board .ab-xlabels > div:last-child:has(a) { text-align: center; }
+.ab-board .ab-xlabels .ab-col-label { padding-inline: 3px; }
+.ab-board .ab-section, .ab-board .ab-chart-wrap, .ab-board :is(button,a,summary) { scroll-margin-block: 90px; }

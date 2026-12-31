@@ -2,7 +2,7 @@ import type { AnalyticsChannelBoard, ChannelPeriod } from '../../../shared/analy
 import type { AnalyticsBoard, AnalyticsGameBoard, AnalyticsTagBoard, BoardChannel, BoardGame, BoardPlatform, BoardTrendPoint, Competition, GameGuide, GameGuideSlot } from '../../../shared/analyticsBoard';
 import { normalizeBoardTag } from '../../../shared/analyticsBoard';
 import { activityChannelKey } from '../../../shared/broadcastActivity';
-import { readPublicPortalProfilesBetween } from './portalProfileRepository';
+import { readBoardProfiles, profileKeys, readPublicPortalProfilesBetween } from './portalProfileRepository';
 import { profileAgencyName } from '../../../shared/profilePresentation';
 import { getChzzkStatisticsSource } from './broadcastStatisticsSources';
 import { snapshotTagsReady } from './broadcastStatisticsCollection';
@@ -10,13 +10,13 @@ export { resetSnapshotTagsCheck } from './broadcastStatisticsCollection';
 import { channelSamplesReady } from './trackedChannelCollection';
 export { resetChannelSamplesCheck } from './trackedChannelCollection';
 import type { TagTrendPoint } from '../../../shared/analyticsBoard';
-import { extractSoopUserId } from './soopCollector';
+
 
 // 방송 통계 개편 화면의 집계. '지금' 숫자는 10분 회차, 기간 통계는 매시 정각 회차를 쓴다(기준 정의서 5.10).
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
 const KST = 9 * HOUR;
-const HOURLY = `r.state IN ('available','partial') AND substr(r.scheduled_at, 15, 2) = '00'`;
+const HOURLY = `r.state = 'available' AND substr(r.scheduled_at, 15, 2) = '00'`;
 const LIVE = `r.state IN ('available','partial')`;
 // 화면 갱신 단위: 수집 주기와 같은 10분(정의서 5.10).
 const SLOT = 10 * 60000;
@@ -37,7 +37,7 @@ const GAME_ALIASES: Record<string, string> = { lol: '리그 오브 레전드', '
 const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
 
 type Platform = 'CHZZK' | 'SOOP';
-interface RunRow { platform: Platform; scheduled_at: string; viewer_total: number | null }
+interface RunRow { state: string; observed_at: string | null; platform: Platform; scheduled_at: string; viewer_total: number | null }
 interface CategoryRow { platform: Platform; category_id: string; category_name: string; v: number; n: number; period?: string }
 interface SnapshotRow { platform: Platform; channel_key: string; channel_name: string | null; image_url: string | null; live_url: string | null; category_name: string; viewers: number; scheduled_at?: string }
 interface LiveRow { channelKey: string; name: string; category: string; viewers: number; liveUrl: string | null; imageUrl: string | null; tags: string[] }
@@ -89,7 +89,7 @@ function mergeCategories(rows: CategoryRow[], runCount: Record<Platform, number>
 }
 
 async function readRuns(db: D1Database, since: string): Promise<RunRow[]> {
-  const result = await db.prepare(`SELECT r.platform, r.scheduled_at, r.viewer_total FROM analytics_broadcast_runs r WHERE ${HOURLY} AND r.scheduled_at >= ? ORDER BY r.scheduled_at`).bind(since).all<RunRow>();
+  const result = await db.prepare(`SELECT r.platform, r.scheduled_at, r.state, r.observed_at, r.viewer_total FROM analytics_broadcast_runs r WHERE ${HOURLY} AND r.scheduled_at >= ? ORDER BY r.scheduled_at`).bind(since).all<RunRow>();
   return result.results || [];
 }
 
@@ -130,7 +130,7 @@ export async function readBoardAvailability(db: D1Database, now: number) {
 
 // 최근 10분 회차 목록('지금' 숫자용).
 async function readRecentRuns(db: D1Database, since: string): Promise<RunRow[]> {
-  const result = await db.prepare(`SELECT r.platform, r.scheduled_at, r.viewer_total FROM analytics_broadcast_runs r WHERE ${LIVE} AND r.scheduled_at >= ? ORDER BY r.scheduled_at`).bind(since).all<RunRow>();
+  const result = await db.prepare(`SELECT r.platform, r.scheduled_at, r.state, r.observed_at, r.viewer_total FROM analytics_broadcast_runs r WHERE ${LIVE} AND r.scheduled_at >= ? ORDER BY r.scheduled_at`).bind(since).all<RunRow>();
   return result.results || [];
 }
 
@@ -158,29 +158,15 @@ function countRuns(runs: RunRow[], from: string, to: string): Record<Platform, n
 }
 
 // VDébut 공개 소개가 있는 채널만 버튜버로 보고, 공식 소속이 있을 때만 소속을 붙인다(정의서 5.3·5.8).
-async function readRegistered(db: D1Database): Promise<Map<string, Registered>> {
+async function readRegistered(db: D1Database, channel?: string): Promise<Map<string, Registered>> {
   const map = new Map<string, Registered>();
-  const result = await db.prepare(`SELECT c.platform, c.channel_url, i.slug, i.agency_name, i.display_name, i.profile_image_url FROM streamerChannel c LEFT JOIN streamerChannel_info i ON i.channel_id = c.id`).all<{ platform: string; channel_url: string | null; slug: string | null; agency_name: string | null; display_name: string | null; profile_image_url: string | null }>();
-  for (const row of result.results || []) {
-    const url = row.channel_url || '';
-    const id = row.platform === 'SOOP' ? extractSoopUserId(url) : url.split('/').filter(Boolean).pop();
-    if (!id || (row.platform !== 'CHZZK' && row.platform !== 'SOOP')) continue;
-    map.set(`${row.platform}:${id}`.toLowerCase(), { affiliation: profileAgencyName(row.agency_name || ''), isVtuber: Boolean(row.slug), slug: row.slug || null, name: row.display_name || null, imageUrl: row.profile_image_url || null });
+  for (const profile of await readBoardProfiles(db, channel)) {
+    for (const key of profileKeys(profile)) {
+      map.set(key.toLowerCase(), { affiliation: profileAgencyName(profile.agency), isVtuber: true,
+        slug: profile.slug, name: profile.displayName, imageUrl: profile.avatarUrl });
+    }
   }
   return map;
-}
-
-// 채널 페이지용: 한 채널의 등록 정보만 읽는다(전체 목록을 읽지 않는다).
-async function readRegisteredOne(db: D1Database, platform: Platform, id: string): Promise<Registered | null> {
-  const urls = platform === 'CHZZK' ? [`https://chzzk.naver.com/${id}`, `https://chzzk.naver.com/live/${id}`]
-    : [`https://www.sooplive.co.kr/station/${id}`, `https://ch.sooplive.co.kr/${id}`, `https://bj.afreecatv.com/${id}`, `https://play.sooplive.co.kr/${id}`];
-  const row = await db.prepare(`SELECT i.slug, i.agency_name, i.display_name, i.profile_image_url, i.description, i.debut_time FROM streamerChannel c LEFT JOIN streamerChannel_info i ON i.channel_id = c.id
-    WHERE c.platform = ? AND lower(c.channel_url) IN (${inList(urls)}) LIMIT 1`).bind(platform, ...urls.map((u) => u.toLowerCase()))
-    .first<{ slug: string | null; agency_name: string | null; display_name: string | null; profile_image_url: string | null; description: string | null; debut_time: string | null }>();
-  // 통계·검색으로 자동 등록된 채널 기록은 버튜버 소개가 아니므로 소개 주소를 주지 않는다(서버 주소 이동 규칙과 같음).
-  const auto = Boolean(row && row.description === `${row.display_name} 스트리머의 채널입니다.` && row.debut_time === '00:00');
-  const slug = row?.slug && !auto ? row.slug : null;
-  return row ? { affiliation: profileAgencyName(row.agency_name || ''), isVtuber: Boolean(slug), slug, name: row.display_name || null, imageUrl: row.profile_image_url || null } : null;
 }
 
 function toChannel(row: { platform: Platform; channelKey: string; name: string; category: string; viewers: number; liveUrl: string | null; imageUrl: string | null }, registered: Map<string, Registered>): BoardChannel {
@@ -203,9 +189,9 @@ async function readLiveTags(origin: string, wait: (p: Promise<unknown>) => void)
 }
 
 // 가장 최근 정각 회차에 저장된 치지직 태그를 읽고, 아직 저장 기록이 없으면 인기 방송 목록을 직접 읽는다.
-async function readTagSource(db: D1Database, origin: string, wait: (p: Promise<unknown>) => void): Promise<{ asOf: string; rows: LiveRow[] }> {
+async function readTagSource(db: D1Database, origin: string, wait: (p: Promise<unknown>) => void, slot?: string): Promise<{ asOf: string; rows: LiveRow[] }> {
   if (await snapshotTagsReady(db)) {
-    const run = await db.prepare(`SELECT r.scheduled_at FROM analytics_broadcast_runs r WHERE ${LIVE} AND r.platform = 'CHZZK' ORDER BY r.scheduled_at DESC LIMIT 1`).first<{ scheduled_at: string }>();
+    const run = slot ? { scheduled_at: slot } : await db.prepare(`SELECT r.scheduled_at FROM analytics_broadcast_runs r WHERE ${LIVE} AND r.platform = 'CHZZK' ORDER BY r.scheduled_at DESC LIMIT 1`).first<{ scheduled_at: string }>();
     if (run) {
       const result = await db.prepare(`SELECT s.channel_key, s.channel_name, s.category_name, s.viewers, s.live_url, s.image_url, s.tags
         FROM analytics_broadcast_snapshots s JOIN analytics_broadcast_runs r ON r.run_id = s.run_id
@@ -239,7 +225,7 @@ function dayTrend(runs: RunRow[], date: string, usualRuns: RunRow[]): BoardTrend
   return Array.from({ length: 24 }, (_, hour) => {
     const at = (platform: Platform) => runs.find((run) => run.platform === platform && kstDate(run.scheduled_at) === date && kstHour(run.scheduled_at) === hour)?.viewer_total ?? null;
     const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
-    const usual = usualRuns.filter((run) => run.platform === 'CHZZK' && kstDate(run.scheduled_at) < date && kstWeekday(run.scheduled_at) === weekday && kstHour(run.scheduled_at) === hour && run.viewer_total !== null).slice(-4).map((run) => run.viewer_total as number);
+    const usual = usualRuns.filter((run) => run.platform === 'CHZZK' && kstDate(run.scheduled_at) >= kstDate(Date.parse(date) - 28 * DAY) && kstDate(run.scheduled_at) < date && kstWeekday(run.scheduled_at) === weekday && kstHour(run.scheduled_at) === hour && run.viewer_total !== null).slice(-4).map((run) => run.viewer_total as number);
     return { label: `${hour}시`, chzzk: at('CHZZK'), soop: null, usual: usual.length >= 3 ? Math.round(median(usual) as number) : null };
   });
 }
@@ -254,18 +240,22 @@ function periodTrend(runs: RunRow[], days: number, today: string): BoardTrendPoi
 
 // 통계 첫 화면 전체를 한 번에 계산한다. 응답은 다음 10분 회차까지 재사용한다.
 export async function getAnalyticsBoard(db: D1Database, platform: BoardPlatform, origin: string, wait: (p: Promise<unknown>) => void, now = Date.now()): Promise<AnalyticsBoard> {
-  const platforms = platformsOf(platform);
+  const requested = platformsOf(platform);
   // 기간 통계는 정각 회차(runs), '지금' 숫자는 가장 최근 10분 회차(recent)로 계산한다(정의서 5.10).
-  const [runs, recent, availability] = await Promise.all([readRuns(db, new Date(now - 36 * DAY).toISOString()), readRecentRuns(db, new Date(now - 3 * HOUR).toISOString()), readBoardAvailability(db, now)]);
-  const latest = commonLatest(recent, runs, platforms);
-  const empty: AnalyticsBoard = { availability, nowViewers: 0, asOf: latest, nextAt: boardNextAt(now), summary: null, platforms: [], trend: { today: [], yesterday: [], d7: [], d30: [] }, games: { now: [], today: [], d7: [] }, rising: [], nonGame: [], tags: [], channels: [] };
-  if (!latest) return empty;
-  const nowRuns = recent.some((run) => run.scheduled_at === latest) ? recent : runs;
+  const [history, recent, availability] = await Promise.all([readRuns(db, new Date(now - 36 * DAY).toISOString()), readRecentRuns(db, new Date(now - 3 * HOUR).toISOString()), readBoardAvailability(db, now)]);
+  const ready = requested.filter(p => availability.platformReady[p]);
+  const latest = commonLatest(recent, history, ready);
+  const runs = history.filter(r => latest && r.scheduled_at <= latest);
+  const nowRuns = recent.some(r => r.scheduled_at === latest) ? recent : runs;
+  const current = nowRuns.filter(run => run.scheduled_at === latest && ready.includes(run.platform));
+  const platforms = ready.filter(p => current.some(run => run.platform === p));
+  const empty: AnalyticsBoard = { availability, samples: [], nowViewers: 0, asOf: latest, nextAt: boardNextAt(now), summary: null, platforms: [], trend: { today: [], yesterday: [], d7: [], d30: [] }, games: { now: [], today: [], d7: [] }, rising: [], nonGame: [], tags: [], channels: [] };
+  if (!latest || !platforms.length) return empty;
   const today = kstDate(latest);
   const todayStart = new Date(Date.parse(`${today}T00:00:00Z`) - KST).toISOString();
   const previousSlot = last(nowRuns.filter((run) => run.scheduled_at < latest && platforms.includes(run.platform)))?.scheduled_at || latest;
-  const weekStart = new Date(Date.parse(latest) - 7 * DAY + HOUR).toISOString();
-  const priorStart = new Date(Date.parse(latest) - 14 * DAY + HOUR).toISOString();
+  const weekStart = new Date(Math.floor(Date.parse(latest) / HOUR) * HOUR - 7 * DAY + HOUR).toISOString();
+  const priorStart = new Date(Math.floor(Date.parse(latest) / HOUR) * HOUR - 14 * DAY + HOUR).toISOString();
   const [nowRows, prevRows, todayRows, twoWeekRows, snapshots, registered, cardExtra] = await Promise.all([
     readCategoriesAt(db, platforms, latest),
     readCategoriesAt(db, platforms, previousSlot),
@@ -281,7 +271,7 @@ export async function getAnalyticsBoard(db: D1Database, platform: BoardPlatform,
     // 오늘 최고(10분 회차 전체)와 4주 전 같은 요일·같은 시각 값.
     db.prepare(`SELECT
         (SELECT MAX(viewer_total) FROM analytics_broadcast_runs r WHERE ${LIVE} AND r.platform = 'CHZZK' AND r.scheduled_at >= ? AND r.scheduled_at <= ?) AS peak,
-        (SELECT json_group_array(viewer_total) FROM analytics_broadcast_runs r WHERE ${LIVE} AND r.platform = 'CHZZK' AND r.viewer_total IS NOT NULL AND r.scheduled_at IN (?, ?, ?, ?)) AS usual`)
+        (SELECT json_group_array(viewer_total) FROM analytics_broadcast_runs r WHERE r.state = 'available' AND r.platform = 'CHZZK' AND r.viewer_total IS NOT NULL AND r.scheduled_at IN (?, ?, ?, ?)) AS usual`)
       .bind(todayStart, latest, ...[1, 2, 3, 4].map((week) => new Date(Date.parse(latest) - week * 7 * DAY).toISOString())).first<{ peak: number | null; usual: string | null }>(),
   ]);
 
@@ -291,11 +281,11 @@ export async function getAnalyticsBoard(db: D1Database, platform: BoardPlatform,
     let usual: number[] = [];
     try { usual = (JSON.parse(cardExtra?.usual || '[]') as unknown[]).filter((v): v is number => typeof v === 'number'); } catch { usual = []; }
     const base = usual.length >= 3 ? median(usual) : null;
-    return { platform: 'CHZZK' as const, viewers, usualDelta: base ? Math.round((viewers - base) / base * 100) : null, peakToday: Math.max(viewers, cardExtra?.peak || 0), bigCount: snapshots.filter((row) => row.platform === 'CHZZK' && row.viewers >= 1000).length };
+    return { platform: 'CHZZK' as const, viewers, usualCount: usual.length, usualDelta: base && run.state !== 'partial' ? Math.round((viewers - base) / base * 100) : null, peakToday: Math.max(viewers, cardExtra?.peak || 0), bigCount: snapshots.filter((row) => row.platform === 'CHZZK' && row.viewers >= 1000).length };
   }) : [];
 
   const nowCount = countRuns(nowRuns, latest, latest);
-  const previousRank = new Map(rankGames(mergeCategories(prevRows, countRuns(nowRuns, previousSlot, previousSlot), true)).map((game, index) => [game.name, index + 1]));
+  const previousRank = new Map(previousSlot === latest ? [] : rankGames(mergeCategories(prevRows, countRuns(nowRuns, previousSlot, previousSlot), true)).map((game, index) => [game.name, index + 1]));
   const gamesNow = rankGames(mergeCategories(nowRows, nowCount, true), previousRank);
   const gamesToday = rankGames(mergeCategories(todayRows, countRuns(runs, todayStart, latest), true));
   const curRuns = countRuns(runs, weekStart, latest);
@@ -308,11 +298,16 @@ export async function getAnalyticsBoard(db: D1Database, platform: BoardPlatform,
   const prevByName = new Map(prev7.map((game) => [game.name, game.viewers]));
   const rising = priorReady ? games7.flatMap((game) => { const before = prevByName.get(game.name); if (!before || game.viewers < 1000) return []; const growth = Math.round((game.viewers - before) / before * 100); return growth >= 30 ? [{ name: game.name, growth, viewers: game.viewers }] : []; }).sort((a, b) => b.growth - a.growth).slice(0, 5) : [];
 
-  const channels = snapshots.sort((a, b) => b.viewers - a.viewers).slice(0, 50).map((row) => toChannel({ platform: row.platform, channelKey: row.channel_key, name: row.channel_name || row.channel_key.split(':')[1], category: row.category_name, viewers: row.viewers, liveUrl: row.live_url, imageUrl: row.image_url }, registered));
+  const channels = snapshots.sort((a, b) => b.viewers - a.viewers).map((row) => toChannel({ platform: row.platform, channelKey: row.channel_key, name: row.channel_name || row.channel_key.split(':')[1], category: row.category_name, viewers: row.viewers, liveUrl: row.live_url, imageUrl: row.image_url }, registered));
 
   let tags: AnalyticsBoard['tags'] = [];
+  let tagsAsOf: string | undefined;
   if (platforms.includes('CHZZK')) {
-    try { tags = tagRanking((await readTagSource(db, origin, wait)).rows).slice(0, 8); } catch (error) { console.warn('[Board] tags unavailable', String(error)); }
+    try {
+      const source = await readTagSource(db, origin, wait, latest);
+      tagsAsOf = source.asOf;
+      tags = tagRanking(source.rows).slice(0, 8);
+    } catch (error) { console.warn('[Board] tags unavailable', String(error)); }
   }
 
   const card = platformCards[0];
@@ -325,6 +320,11 @@ export async function getAnalyticsBoard(db: D1Database, platform: BoardPlatform,
 
   return {
     availability,
+    samples: platforms.map(platform => {
+      const run = current.find(r => r.platform === platform)!;
+      return { platform, count: snapshots.filter(row => row.platform === platform).length,
+        partial: run.state === 'partial', observedAt: run.observed_at };
+    }),
     // 점유율 분모: 지금 회차에 수집된 모든 플랫폼 방송의 시청자 합(게임 시청자와 같은 범위).
     nowViewers: snapshots.reduce((sum, row) => sum + row.viewers, 0),
     asOf: latest, nextAt: boardNextAt(now), summary: summaryParts.length >= 2 ? summaryParts.join(' ') : null,
@@ -333,25 +333,27 @@ export async function getAnalyticsBoard(db: D1Database, platform: BoardPlatform,
     games: { now: gamesNow.slice(0, 10), today: gamesToday.slice(0, 10), d7: games7.slice(0, 10) },
     rising,
     nonGame: rankGames(mergeCategories(nowRows, nowCount, false)).slice(0, 5),
-    tags, channels,
+    tags, tagsAsOf, channels,
   };
 }
 
 // 한 게임의 지금 상태·7일 추이·시간대·상위 채널(정의서 7.3).
 export async function getAnalyticsGameBoard(db: D1Database, name: string, now = Date.now()): Promise<AnalyticsGameBoard | null> {
   const target = gameName(name);
-  const runs = await readRuns(db, new Date(now - 29 * DAY).toISOString());
+  const { platformReady } = await readBoardAvailability(db, now);
+  const ready = platformsOf('ALL').filter(p => platformReady[p]);
+  const runs = (await readRuns(db, new Date(now - 29 * DAY).toISOString())).filter(run => ready.includes(run.platform));
   const recent = await readRecentRuns(db, new Date(now - 3 * HOUR).toISOString());
-  const latest = commonLatest(recent, runs, ['CHZZK', 'SOOP']);
+  const latest = commonLatest(recent, runs, ready);
   if (!latest) return null;
   const nowRuns = recent.some((run) => run.scheduled_at === latest) ? recent : runs;
   const variants = [target, ...Object.entries(GAME_ALIASES).filter(([, value]) => value === target).map(([key]) => key)];
   const [nowRows, rows, registered] = await Promise.all([
-    readCategoriesAt(db, ['CHZZK', 'SOOP'], latest),
+    readCategoriesAt(db, ready, latest),
     db.prepare(`SELECT r.platform, r.scheduled_at, s.channel_key, s.channel_name, s.category_name, s.viewers
       FROM analytics_broadcast_snapshots s JOIN analytics_broadcast_runs r ON r.run_id = s.run_id
-      WHERE ${HOURLY} AND r.scheduled_at >= ? AND (s.category_name IN (${inList(variants)}) OR lower(replace(s.category_name, ' ', '')) IN (${inList(variants)}))`)
-      .bind(new Date(now - 28 * DAY).toISOString(), ...variants, ...variants.map((v) => v.replace(/\s+/g, '').toLowerCase())).all<SnapshotRow>().then((r) => (r.results || []).filter((row) => gameName(row.category_name) === target)),
+      WHERE ${HOURLY} AND r.scheduled_at >= ? AND r.platform IN (${inList(ready)}) AND (s.category_name IN (${inList(variants)}) OR lower(replace(s.category_name, ' ', '')) IN (${inList(variants)}))`)
+      .bind(new Date(now - 28 * DAY).toISOString(), ...ready, ...variants, ...variants.map((v) => v.replace(/\s+/g, '').toLowerCase())).all<SnapshotRow>().then((r) => (r.results || []).filter((row) => gameName(row.category_name) === target)),
     readRegistered(db),
   ]);
   if (!rows.length) return null;
@@ -374,7 +376,7 @@ export async function getAnalyticsGameBoard(db: D1Database, name: string, now = 
     const matching = slots.filter((slot) => kstWeekday(slot) === weekday && kstHour(slot) === hour);
     return matching.length ? Math.round(matching.reduce((sum, slot) => sum + (slotTotals.get(slot) || 0), 0) / matching.length) : 0;
   }));
-  const weekStart = new Date(Date.parse(latest) - 7 * DAY + HOUR).toISOString();
+  const weekStart = new Date(Math.floor(Date.parse(latest) / HOUR) * HOUR - 7 * DAY + HOUR).toISOString();
   const week = rows.filter((row) => (row.scheduled_at as string) >= weekStart);
   const byPlatform = { CHZZK: 0, SOOP: 0 } as Record<Platform, number>;
   for (const row of week) byPlatform[row.platform] += row.viewers;
@@ -518,7 +520,7 @@ export async function getAnalyticsChannelBoard(db: D1Database, channelKey: strin
       FROM analytics_broadcast_snapshots s JOIN analytics_broadcast_runs r ON r.run_id = s.run_id
       WHERE s.channel_key = ? COLLATE NOCASE AND r.state IN ('available','partial') AND r.scheduled_at >= ? ORDER BY r.scheduled_at`).bind(key, prevFrom).all<ChannelRow>(),
     db.prepare(`SELECT r.run_id, r.scheduled_at FROM analytics_broadcast_runs r WHERE ${LIVE} AND r.platform = ? ORDER BY r.scheduled_at DESC LIMIT 1`).bind(platform).first<{ run_id: string; scheduled_at: string }>(),
-    readRegisteredOne(db, platform, id.toLowerCase()),
+    readRegistered(db, key).then(map => map.get(key.toLowerCase())),
     platform === 'CHZZK' ? readChzzkFollowers(id) : Promise.resolve(null),
     readCoverageDays(db, now),
     withSamples ? db.prepare(`SELECT sampled_at AS scheduled_at, stream_id, channel_name, NULL AS image_url, NULL AS live_url, title, category_name, viewers, tags

@@ -25,7 +25,7 @@ export function PortalHomeLearning({ profiles, timezone, loading, error, onNavig
         {week.profiles.length > 0 && <div className="vd-weekly-platform-chips">
           {PORTAL_PLATFORMS.filter((platform) => week.profiles.some((profile) => profile.platform === platform.id)).map((platform) => {
             const count = week.profiles.filter((profile) => profile.platform === platform.id).length;
-            return <div key={platform.id} className="vd-weekly-chip"><img src={platform.icon} alt="" width={14} height={14} /><span>{platform.label}</span><strong>{count}</strong></div>;
+            return <div key={platform.id} className="vd-weekly-chip"><img src={platform.icon} alt="" width={14} height={14} /><span>{t(platform.label)}</span><strong>{count}</strong></div>;
           })}
         </div>}
       </div>
@@ -176,7 +176,7 @@ export function PortalGuide({ onNavigate }: { onNavigate: (path: string) => void
                     {SEARCH_PLATFORMS.map((platform) => (
                       <div className="vd-search-platform-card" key={platform.id}>
                         <div className="vd-search-platform-header">
-                          <img src={platform.icon} alt={platform.name} width="22" height="22" className="vd-platform-icon-pure" />
+                          <img src={platform.icon} alt="" width="22" height="22" className="vd-platform-icon-pure" />
                           <h3>{t(platform.name)}</h3>
                         </div>
 

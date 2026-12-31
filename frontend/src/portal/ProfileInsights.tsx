@@ -4,7 +4,8 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { AnalyticsChannelBoard } from '../../../shared/analyticsBoard';
 import type { PortalProfile } from '../../../shared/portal';
-import { PORTAL_PLATFORMS, portalWebUrl } from '../../../shared/portal';
+import { portalSchedule } from './PortalUi';
+import { PORTAL_PLATFORMS, portalWebUrl, isAutoRegisteredChannelProfile } from '../../../shared/portal';
 import { activityChannelKey } from '../../../shared/broadcastActivity';
 import { contentTags, profileAgencyName, topicName } from '../../../shared/profilePresentation';
 export { contentTags };
@@ -64,22 +65,28 @@ export function noticeLabel(profile: PortalProfile, url: string): string {
 // ① 데뷔 이야기: 등록 정보로 만든 문단 하나(제목·중복 칸 없음) + 데뷔 공지 버튼(링크가 있을 때만).
 export function DebutStory({ profile, now }: { profile: PortalProfile; now: number }) {
   const at = debutTime(profile);
-  if (at === null) return null;
-  const full = new Intl.DateTimeFormat(getPortalLanguage(), { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric', ...(profile.dateState === 'FIXED' ? { hour: 'numeric', minute: '2-digit' } : {}) }).format(new Date(at));
+  const description = isAutoRegisteredChannelProfile(profile) ? '' : profile.description?.trim();
+  const reviewedAt = profile.contentReview?.state === 'APPROVED' ? profile.contentReview.reviewedAt : undefined;
+  if (at === null && !description) return null;
+  const full = at === null ? '' : new Intl.DateTimeFormat(getPortalLanguage(), { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric', ...(profile.dateState === 'FIXED' ? { hour: 'numeric', minute: '2-digit' } : {}) }).format(new Date(at));
   const platform = platformLabel(profile.platform);
-  const past = at <= now;
+  const past = at !== null && at <= now;
   const agency = profileAgencyName(profile.agency);
   const tags = contentTags(profile).slice(0, 3);
   const name = topicName(profile.displayName, getPortalLanguage());
   const sentences = [
     agency ? t('{0} {1} 소속 {2} 버튜버예요.', [name, agency, platform]) : t('{0} {1} 버튜버예요.', [name, platform]),
-    past ? t('{0}(한국 시간)에 첫 방송을 했어요.', [full]) : t('첫 방송은 {0}(한국 시간)이에요.', [full]),
+    profile.dateState === 'TIME_TBD' ? portalSchedule(profile) : past ? t('{0}(한국 시간)에 첫 방송을 했어요.', [full]) : t('첫 방송은 {0}(한국 시간)이에요.', [full]),
     tags.length ? t(past ? '{0} 방송을 주로 해요.' : '{0} 방송을 할 예정이에요.', [tags.join('·')]) : '',
     profile.languages?.length ? t('{0}로 방송해요.', [profile.languages.join('·')]) : '',
   ].filter(Boolean);
   const notice = portalWebUrl(profile.noticeUrl || '');
   return <section className="vd-story" aria-label={t('데뷔 이야기')}>
-    <p>{sentences.join(' ')}</p>
+    {description && <p>{description}</p>}
+    {at !== null && <p>{sentences.join(' ')}</p>}
+    {description && reviewedAt && Number.isFinite(Date.parse(reviewedAt)) && <small>
+      {t('소개 검토일')} · <time dateTime={reviewedAt}>{new Intl.DateTimeFormat(getPortalLanguage(), { timeZone: 'Asia/Seoul', dateStyle: 'long' }).format(new Date(reviewedAt))}</time> · KST
+    </small>}
     {notice && <a className="vd-src" href={notice} target="_blank" rel="noopener noreferrer">{noticeLabel(profile, notice)}<i aria-hidden="true">↗</i></a>}
   </section>;
 }

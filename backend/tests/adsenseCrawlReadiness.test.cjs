@@ -54,7 +54,7 @@ test('운영 robots는 공개 조회 API만 허용하고 관리·소유자 API�
   for (const line of ['Disallow: /api/', 'Allow: /api/v1/portal/profiles', 'Allow: /api/v1/events', 'Allow: /api/analytics/', 'Disallow: /api/v1/portal/profiles/*/access', 'Disallow: /admin']) assert.ok(robots.split('\n').includes(line), line);
   assert.doesNotMatch(robots, /Allow: \/api\/v1\/portal\/admin|Allow: \/api\/v1\/admin/);
   assert.equal(siteRobots('dev.vdebut.live'), 'User-agent: *\nDisallow: /\n');
-  assert.equal(fs.readFileSync(path.resolve(__dirname, '../../frontend/public/robots.txt'), 'utf8').replace(/\n\n/g, '\n'), robots);
+  assert.equal(fs.readFileSync(path.resolve(__dirname, '../../frontend/public/robots.txt'), 'utf8').replace(/\r\n/g, '\n').replace(/\n\n/g, '\n'), robots);
 });
 
 test('성인용 태그 안내가 있는 소개는 검토 전 공개하지 않는다', () => {
@@ -104,10 +104,10 @@ test('자동 등록 채널 기록은 공개 목록에서 빠지고 상세 조회
   assert.equal((await readPublicPortalProfileBySlug(db, 'auto-one'))?.slug, 'auto-one');
 });
 
-test('검색 허용 기준: 직접 쓴 소개 100자, 또는 50자 + 최근 30일 방송 5회만 사이트맵에 들어간다(기획 41 A1)', () => {
+test('등록 소개 분량과 최근 30일 방송 수의 경계에서 검색 허용과 사이트맵이 일치한다', () => {
   const { isProfileIndexable, profileOwnTextLength } = load('../../shared/contentReview.ts');
   const { portalSitemap } = load('../src/services/portalPageService.ts');
-  const thin = profile('thin-one', '하티', '2026.07.02 SOOP 데뷔 버튜버');
+  const thin = profile('thin-one', '하티', '가'.repeat(14));
   const long = '노래와 종합 게임을 주로 하며 매주 금요일 밤 팬들과 함께 신곡 커버를 공개합니다. '.repeat(4);
   const rich = profile('rich-one', '리치', long);
   const mid = { ...profile('mid-one', '미드', '노래와 종합 게임을 주로 하며 매주 금요일 밤 팬들과 함께 신곡 커버를 공개합니다 매주 화요일과 목요일에는 쉬고 주말에는 길게 방송해요'), platform: 'CHZZK', channelUrl: 'https://chzzk.naver.com/' + 'b'.repeat(32) };
@@ -116,8 +116,19 @@ test('검색 허용 기준: 직접 쓴 소개 100자, 또는 50자 + 최근 30�
   assert.equal(isProfileIndexable(thin, 99), false);
   assert.equal(isProfileIndexable({ ...thin, tags: ['노래'] }), false); // 태그만으로는 검색 허용이 되지 않는다
   assert.equal(isProfileIndexable(rich), true);
-  assert.equal(isProfileIndexable(mid, 4), false);
-  assert.equal(isProfileIndexable(mid, 5), true);
+  const key = 'CHZZK:' + 'b'.repeat(32);
+  for (const [chars, count, allowed] of [
+    [14, 99, false], [15, 4, false], [15, 5, true],
+    [49, 1, false], [50, 0, false], [50, 1, true],
+    [99, 0, false], [100, 0, true],
+  ]) {
+    const sample = { ...mid, description: '미드! ' + '가'.repeat(chars), tags: ['태그'] };
+    const label = chars + '자, ' + count + '회';
+    assert.equal(profileOwnTextLength(sample), chars, label);
+    assert.equal(isProfileIndexable(sample, count), allowed, label);
+    const sitemap = portalSitemap([sample], new Map([[key, count]]));
+    assert.equal(sitemap.includes('/creator/mid-one'), allowed, label);
+  }
   const xml = portalSitemap([thin, rich, mid], new Map([['CHZZK:' + 'b'.repeat(32), 6]]));
   assert.doesNotMatch(xml, /creator\/thin-one/);
   assert.match(xml, /creator\/rich-one/);

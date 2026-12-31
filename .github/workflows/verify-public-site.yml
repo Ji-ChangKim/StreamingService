@@ -1,0 +1,22 @@
+name: Verify VDebut public site (no deployment)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Check public robots, profiles and events
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify production endpoints (GET only)
+        run: node backend/scripts/verify_deployed_site.cjs

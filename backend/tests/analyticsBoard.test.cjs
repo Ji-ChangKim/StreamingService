@@ -33,7 +33,8 @@ function binding(db) {
     async run() { const r = db.prepare(sql).run(...values); return { meta: { changes: r.changes } }; },
   });
   return {
-    prepare(sql) { return { ...statement(sql, []), bind(...values) { return statement(sql, values); } }; },
+    prepare(sql) { return { ...statement(sql, []), bind(...values) { // node:sqlite는 D1의 ?1, ?2를 이름이 있는 매개변수로 처리한다.
+      return /[?]\d/.test(sql) ? statement(sql, [Object.fromEntries(values.map((v, i) => ['?' + (i + 1), v]))]) : statement(sql, values); } }; },
     // 두 플랫폼이 동시에 저장하므로 테스트에서는 트랜잭션 없이 순서대로 실행한다.
     async batch(list) { const out = []; for (const s of list) out.push(await s.run()); return out; },
   };
@@ -49,8 +50,15 @@ function fixture() {
   db.exec(`CREATE TABLE streamerChannel (id INTEGER, platform TEXT, channel_name TEXT, channel_url TEXT);
     CREATE TABLE streamerChannel_info (channel_id INTEGER, slug TEXT, agency_name TEXT, display_name TEXT, profile_image_url TEXT);
     INSERT INTO streamerChannel VALUES (1, 'CHZZK', 'A', 'https://chzzk.naver.com/${'a'.repeat(32)}'), (2, 'CHZZK', 'B', 'https://chzzk.naver.com/${'b'.repeat(32)}'), (3, 'SOOP', 'S', 'https://www.sooplive.co.kr/station/soopone');
-    INSERT INTO streamerChannel_info VALUES (1, 'channel-a', '스텔라이브', '에이', 'https://img.test/a.png'), (2, NULL, '개인세', NULL, NULL), (3, 'soop-one', '', NULL, NULL);
-    ALTER TABLE streamerChannel_info ADD COLUMN description TEXT; ALTER TABLE streamerChannel_info ADD COLUMN debut_time TEXT;`);
+    INSERT INTO streamerChannel_info VALUES (1, 'channel-a', '스텔라이브', '에이', 'https://img.test/a.png'), (2, NULL, '개인세', NULL, NULL), (3, 'soop-one', '', 'S', NULL);
+    ALTER TABLE streamerChannel_info ADD COLUMN description TEXT; ALTER TABLE streamerChannel_info ADD COLUMN debut_time TEXT;
+    ALTER TABLE streamerChannel_info ADD COLUMN country_code TEXT;
+    ALTER TABLE streamerChannel_info ADD COLUMN x_url TEXT;
+    ALTER TABLE streamerChannel_info ADD COLUMN debut_date TEXT;
+    ALTER TABLE streamerChannel_info ADD COLUMN timezone TEXT;
+    ALTER TABLE streamerChannel_info ADD COLUMN start_at_utc TEXT;
+    CREATE TABLE portal_profiles (slug TEXT PRIMARY KEY, data TEXT);
+    CREATE TABLE portal_profile_channels(channel_key TEXT PRIMARY KEY, slug TEXT);`);
   const run = db.prepare(`INSERT INTO analytics_broadcast_runs (run_id, platform, scheduled_at, started_at, attempt_id, state, scope, viewer_total, channel_total) VALUES (?, ?, ?, ?, ?, 'available', 'test', ?, ?)`);
   const snap = db.prepare(`INSERT INTO analytics_broadcast_snapshots (run_id, stream_id, channel_key, channel_name, title, category_id, category_name, viewers) VALUES (?, ?, ?, ?, '방송', ?, ?, ?)`);
   const latest = Date.parse('2026-11-16T12:00:00.000Z');
@@ -147,6 +155,15 @@ test('지금 숫자는 가장 최근 10분 회차로, 기간 통계는 정각 �
   snap.run(`CHZZK:${at}`, 'm1', `CHZZK:${'d'.repeat(32)}`, 'D', 'Minecraft', '마인크래프트', 6000);
   snap.run(`CHZZK:${at}`, 'm2', LOL_A, 'A', 'Minecraft', '마인크래프트', 2000);
   const data = await board.getAnalyticsBoard(binding(db), 'CHZZK', 'https://vdebut.live', () => {}, NOW);
+  db.exec("UPDATE analytics_broadcast_snapshots SET category_name = '미분류' WHERE run_id LIKE 'SOOP:%'");
+  const all = await board.getAnalyticsBoard(binding(db), 'ALL', 'https://vdebut.live', () => {}, NOW);
+  assert.equal(all.asOf, at, '준비 중인 SOOP의 12:00 회차로 돌아가지 않는다');
+  assert.equal(all.nowViewers, 8000);
+  assert.equal(all.games.now[0].viewers / all.nowViewers, 1);
+  assert.deepEqual(all.channels, data.channels);
+  assert.deepEqual(all.trend, data.trend);
+  assert.deepEqual(all.platforms, data.platforms);
+  assert.equal(all.platforms[0].usualDelta, null);
   assert.equal(data.asOf, at);
   assert.equal(data.platforms[0].viewers, 8000);
   assert.equal(data.platforms[0].peakToday, 8000, '오늘 최고는 10분 회차까지 포함한다');
@@ -199,6 +216,10 @@ test('SOOP 최근 회차에 방송 분류가 절반 넘게 비어 있으면 SOOP
   db.exec(`UPDATE analytics_broadcast_snapshots SET category_name = '카테고리 미제공' WHERE run_id LIKE 'SOOP:%'`);
   const data = await board.getAnalyticsBoard(binding(db), 'ALL', 'https://vdebut.live', () => {}, NOW);
   assert.equal(data.availability.platformReady.SOOP, false);
+  assert.equal(data.nowViewers, 6960);
+  assert.ok(data.channels.every(c => c.platform === 'CHZZK'));
+  assert.equal(data.samples[0].count, 4);
+  assert.equal((await board.getAnalyticsBoard(binding(db), 'SOOP', '', () => {}, NOW)).asOf, null);
   assert.equal(data.availability.platformReady.CHZZK, true);
   db.close();
 });
@@ -327,4 +348,71 @@ test('저장된 태그로 태그 순위·태그 추이·채널의 자주 쓰는 
 test('응답은 다음 10분 회차(+2분)까지, 이번 회차가 아직 없으면 1분만 재사용한다', () => {
   assert.equal(board.boardCacheSeconds('2026-11-16T12:30:00.000Z', NOW), 12 * 60);
   assert.equal(board.boardCacheSeconds('2026-11-16T12:20:00.000Z', NOW), 60);
+});
+
+test('자동 등록과 보류 소개는 제외하고 50위 아래 승인된 채널도 ID로 연결한다', async () => {
+  stubChzzk();
+  const db = fixture();
+  const { reviewSnapshot } = loadTypeScript(path.join(root, 'shared/contentReview.ts'));
+  db.exec(`UPDATE streamerChannel_info SET description = '에이 스트리머의 채널입니다.', debut_time = '00:00' WHERE channel_id = 1;
+    INSERT INTO portal_profiles VALUES ('broken','{');`);
+  const slug = 'approved';
+  const profile = { slug, additionalChannels: [{ platform: 'CHZZK', channelUrl: 'https://chzzk.naver.com/' + 'c'.repeat(32) }], source: 'SUBMISSION', displayName: '에이', description: '', tags: [], agency: '',
+    platform: 'CHZZK', channelUrl: 'https://chzzk.naver.com/live/' + 'B'.repeat(32) + '?ref=x' };
+  profile.contentReview = { state: 'APPROVED', snapshot: reviewSnapshot(profile) };
+  db.prepare('INSERT INTO portal_profiles VALUES (?, ?)').run(slug, JSON.stringify(profile));
+  db.prepare('INSERT INTO portal_profile_channels VALUES (?, ?)').run(LOL_B, slug);
+  const insert = db.prepare(`INSERT INTO analytics_broadcast_snapshots (run_id, stream_id, channel_key, channel_name, title, category_id, category_name, viewers)
+    VALUES ('CHZZK:2026-11-16T12:00:00.000Z', ?, ?, '에이', '버튜버', 'talk', '토크', 2500)`);
+  for (let i = 0; i < 51; i++) insert.run('extra'+i, 'CHZZK:'+i.toString(16).padStart(32,'0'));
+  const read = () => board.getAnalyticsBoard(binding(db), 'CHZZK', 'https://vdebut.live', () => {}, NOW);
+  const data = await read();
+  assert.ok(data.channels.findIndex(c => c.channelKey === LOL_B) >= 50);
+  assert.deepEqual(data.channels.filter(c => c.isVtuber).map(c => c.channelKey), [LOL_B, TALK_C]);
+  const detail = await board.getAnalyticsChannelBoard(binding(db), TALK_C, 7, NOW);
+  assert.equal(detail.channel.profileSlug, slug);
+  profile.contentReview.state = 'PENDING';
+  db.prepare('UPDATE portal_profiles SET data = ?').run(JSON.stringify(profile));
+  assert.ok((await read()).channels.every(c => !c.isVtuber), '매핑만으로는 승인되지 않는다');
+  db.close();
+});
+
+test('평소는 직전 4주만 사용하고 기록이 3주 미만이면 5주 전 기록으로 채우지 않는다', async () => {
+  stubChzzk();
+  const db = fixture();
+  db.exec(`UPDATE analytics_broadcast_runs SET viewer_total = NULL WHERE platform = 'CHZZK'
+      AND scheduled_at IN ('2026-11-09T12:00:00.000Z', '2026-11-02T12:00:00.000Z');
+    INSERT INTO analytics_broadcast_runs (run_id, platform, scheduled_at, started_at, attempt_id, state, scope, viewer_total, channel_total)
+      VALUES ('old', 'CHZZK', '2026-10-12T12:00:00.000Z', '2026-10-12T12:00:00.000Z', 'x', 'available', 'test', 123, 1);`);
+  const data = await board.getAnalyticsBoard(binding(db), 'CHZZK', 'https://vdebut.live', () => {}, NOW);
+  assert.equal(data.platforms[0].usualCount, 2);
+  assert.equal(data.platforms[0].usualDelta, null);
+  assert.equal(data.trend.today[21].usual, null);
+  assert.equal(data.trend.today[22].chzzk, null);
+  db.close();
+});
+
+test('부분 회차는 현재 표본에 표시하되 평소와 정각 평균에서 제외한다', async () => {
+  stubChzzk();
+  const db = fixture();
+  db.exec(`UPDATE analytics_broadcast_runs SET state='partial' WHERE platform='CHZZK'
+    AND scheduled_at IN ('2026-11-16T12:00:00.000Z','2026-11-09T12:00:00.000Z','2026-11-02T12:00:00.000Z')`);
+  const data = await board.getAnalyticsBoard(binding(db), 'CHZZK', 'https://vdebut.live', () => {}, NOW);
+  assert.equal(data.samples[0].partial, true);
+  assert.equal(data.platforms[0].usualCount, 2);
+  assert.equal(data.platforms[0].usualDelta, null);
+  assert.equal(data.trend.today[21].chzzk, null);
+  assert.equal(data.trend.today[21].usual, null);
+  db.close();
+});
+
+test('채널 매핑 테이블이 없는 스키마에서도 공개 소개를 확인하되 다른 DB 오류는 숨기지 않는다', async () => {
+  const { readBoardProfiles } = loadTypeScript(path.join(root, 'backend/src/services/portalProfileRepository.ts'));
+  const db = fixture();
+  db.exec('DROP TABLE portal_profile_channels');
+  assert.deepEqual((await readBoardProfiles(binding(db), LOL_A)).map(p => p.slug), ['channel-a']);
+  assert.deepEqual(await readBoardProfiles(binding(db), LOL_B), []);
+  const unavailable = { prepare() { return { bind() { return { async first() { throw Error('D1 unavailable'); } }; } }; } };
+  await assert.rejects(readBoardProfiles(unavailable, LOL_A), /D1 unavailable/);
+  db.close();
 });
