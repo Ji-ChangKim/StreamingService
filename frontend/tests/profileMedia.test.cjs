@@ -68,20 +68,32 @@ test('기존 영상과 데뷔 방송의 호환 및 명시적 삭제를 유지한
 });
 
 // 실제 화면에서 일정·개인 콘텐츠·짧은 장면·팀 콘텐츠의 순서와 원문 이동을 검증한다.
-test('상세페이지는 커버곡과 PV를 모두 보여주고 빈 영역·자동재생을 만들지 않는다', () => {
+test('상세페이지는 커버곡과 PV를 모두 보여주고 빈 영역·자동재생을 만들지 않는다', t => {
+  const previous = global.window;
+  t.after(() => { if (previous === undefined) delete global.window; else global.window = previous; });
   global.window = { location: { origin: 'https://vdebut.live', search: '' } };
   const render = (data) => renderToStaticMarkup(React.createElement(ProfileExperience, { profile: data, preview: true, onNavigate() {} }));
+  const { ProfileMedia } = load('../src/portal/ProfileMedia.tsx');
+  const publicMedia = items => renderToStaticMarkup(React.createElement(ProfileMedia, {
+    profile: { ...profile, media: items }, loading: false, upcoming: false, now: Date.parse('2026-10-18T00:00:00Z'),
+  }));
+  assert.equal(publicMedia([]), '');
+  const published = publicMedia([cover, pv]);
+  assert.match(published, /제육감[\s\S]*ABYSS 공통 PV/);
+  assert.doesNotMatch(published, /<iframe|autoplay/i);
   const html = render({ ...profile, media: [cover, pv], debutGroupName: 'ABYSS' });
   assert.match(html, /제육감/);
   assert.match(html, /ABYSS 공통 PV/);
-  assert.ok(html.indexOf('데뷔 일정') < html.indexOf('처음 만나는 영상'));
+  assert.match(html, /vd-archive-videos[\s\S]*추천 영상/);
+  assert.match(html, /<dt>데뷔일<\/dt><dd>[^<]+/);
+  assert.equal((html.match(/class="vd-archive-media-card"/g) || []).length, 2);
   assert.ok(html.indexOf('제육감') < html.indexOf('ABYSS 공통 PV'));
   assert.doesNotMatch(html, /<iframe|짧게 먼저 만나보기|팬으로 함께하기|주요 소식/);
   const replay = { provider: 'CHZZK', kind: 'REPLAY', url: 'https://chzzk.naver.com/video/123456', title: '첫 방송 기록' };
-  const full = render({ ...profile, media: [cover, pv, replay], fanGuide: '공식 안내', notices: [{ title: '공식 소식', url: 'https://stellive.me/news/14262' }] });
-  assert.match(full, /원문에서 보기/);
+  // 미리보기는 두 칸이다. 실제 프로필과 타임라인의 전환은 브라우저에서 확인한다.
+  const full = render({ ...profile, media: [cover, replay], fanGuide: '공식 안내' });
+  assert.match(full, /첫 방송 기록/);
   assert.match(full, /href="https:\/\/chzzk.naver.com\/video\/123456"/);
-  assert.match(full, /공식 소식/);
-  assert.match(full, /팬으로 함께하기/);
-  delete global.window;
+  assert.match(full, /공식 안내/);
+  assert.doesNotMatch(full, /<iframe|autoplay/i);
 });

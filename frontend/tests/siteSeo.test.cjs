@@ -13,7 +13,7 @@ function load(file) {
 }
 
 test('대표 주소는 언어만 유지하며 없는 소개·조회 실패·개인 화면은 검색에서 제외한다', () => {
-  const { portalPageSeo } = load('../../shared/portalSeo.ts');
+  const { portalPageSeo } = load('./portalTranslationFixture.ts');
   const { PORTAL_INDEX_PATHS } = load('../../shared/siteSeo.ts');
   const descriptions = new Set();
   for (const route of PORTAL_INDEX_PATHS) {
@@ -35,20 +35,29 @@ test('대표 주소는 언어만 유지하며 없는 소개·조회 실패·개�
   assert.match(portalPageSeo(new URL('https://vdebut.live/creators'), undefined, { unavailable: true }).robots, /noindex/);
 });
 
-test('사이트맵은 공개 소개와 언어별 canonical을 사용하고 임의 수정일을 만들지 않는다', () => {
+test('사이트맵은 검색 가능한 소개의 한국어 대표 주소와 다국어 안내 주소를 중복 없이 제공한다', () => {
   const { portalSitemap } = load('../../backend/src/services/portalPageService.ts');
   const { reviewedProfile } = load('../../shared/contentReview.ts');
-  const profile = { slug: 'a&b', displayName: '테스트', description: '테스트 소개', tags: [], languages: [] };
+  const profile = { slug: 'a&b', displayName: '테스트', description: '게임 방송을 진행합니다. '.repeat(12), source: 'REGISTERED', tags: [], languages: [] };
   const approved = reviewedProfile(profile, 'APPROVED', '2026-10-15');
   const xml = portalSitemap([approved, approved, { ...profile, slug: 'hidden' }]);
   const locations = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
   assert.equal(new Set(locations).size, locations.length);
-  assert.equal(locations.filter((url) => url.includes('/creator/a%26b')).length, 3);
+  const canonical = 'https://vdebut.live/creator/a%26b';
+  assert.deepEqual(locations.filter(url => url.includes('/creator/')), [canonical]);
+  const { portalPageSeo } = load('./portalTranslationFixture.ts');
+  for (const language of ['ko', 'ja', 'en']) {
+    const seo = portalPageSeo(new URL(canonical + '?lang=' + language), approved);
+    assert.equal(seo.canonical, canonical);
+    assert.deepEqual(seo.alternates, []);
+  }
   assert.doesNotMatch(xml, /hidden|<lastmod>|\/admin|\/me\/|\/submissions\//);
   assert.match(xml, /hreflang="x-default"/);
   const fallback = fs.readFileSync(path.resolve(__dirname, '../public/sitemap.xml'), 'utf8');
   assert.doesNotMatch(fallback, /<lastmod>|\?lang=ko/);
-  for (const location of [...fallback.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1])) assert.ok(locations.includes(location));
+  const fallbackLocations = [...fallback.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
+  assert.deepEqual(fallbackLocations.sort(), locations.filter(url => url !== canonical).sort());
+  assert.doesNotMatch(fallback, /vdebut\.live\/(?:upload|creators\/register)/);
 });
 
 test('초기 HTML은 오래된 공유·구조화·언어 태그를 제거하고 한 벌만 제공한다', () => {

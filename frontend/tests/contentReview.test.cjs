@@ -28,13 +28,18 @@ test('미검토·보류·수정된 소개와 소유권 확인만 된 소개는 �
 
 // 확인된 일본어 위험 표현과 영상 제목 활동명은 승인 요청으로도 노출할 수 없다.
 test('의심 소개와 잘못된 활동명은 메타데이터와 사이트맵에서도 제외한다', () => {
-  const unsafe = reviewedProfile({ ...profile, description: 'ミッドナイト叡智VTuber エッな世界' }, 'APPROVED', '2026-10-15');
+  const rich = { ...profile, description: profile.description.repeat(20) };
+  const unsafe = reviewedProfile({ ...rich, description: rich.description + ' ミッドナイト叡智VTuber エッな世界' }, 'APPROVED', '2026-10-15');
   assert.equal(isPublicProfile(unsafe), false);
-  assert.equal(isPublicProfile(reviewedProfile({ ...profile, displayName: '【初配信】デビュー配信' }, 'APPROVED', '2026-10-15')), false);
-  assert.doesNotMatch(portalSitemap([unsafe, profile]), /\/creator\/test/);
+  const invalidName = reviewedProfile({ ...rich, displayName: '【初配信】デビュー配信' }, 'APPROVED', '2026-10-15');
+  assert.equal(isPublicProfile(invalidName), false);
+  assert.doesNotMatch(portalSitemap([unsafe, invalidName, rich]), /\/creator\/test/);
   const html = renderPortalPage('<html><head><title>x</title></head><body><div id="root"></div></body></html>', new URL('https://vdebut.live/creator/test'), unsafe);
   assert.doesNotMatch(html, /ミッドナイト|エッな/);
-  assert.match(portalSitemap([reviewedProfile(profile, 'APPROVED', '2026-10-15')]), /\/creator\/test/);
+  const short = reviewedProfile(profile, 'APPROVED', '2026-10-15');
+  assert.ok(isPublicProfile(short));
+  assert.doesNotMatch(portalSitemap([short]), /\/creator\/test/);
+  assert.match(portalSitemap([reviewedProfile(rich, 'APPROVED', '2026-10-15')]), /\/creator\/test/);
 });
 
 // 통계의 중첩 제목을 정리해도 원본 기록이나 숫자는 바꾸지 않는다.
