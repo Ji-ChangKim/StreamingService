@@ -28,7 +28,7 @@ export function boardInitialBody(board: AnalyticsBoard, platform: BoardPlatform)
   const notReady = platform === 'SOOP' && !board.availability?.platformReady?.SOOP;
   const parts: string[] = [`<h1>${esc(heading)}</h1>`, nav];
   const when = asOfLabel(board.asOf);
-  parts.push(`<p>치지직·SOOP에서 지금 어떤 방송을 얼마나 보고 있는지 10분마다 모아 보여 줘요.${when ? ` ${esc(when)}이에요.` : ''}</p>`);
+  parts.push(`<p>${esc(board.samples?.map(s => platformName(s.platform) + ' ' + s.count + '개').join(' · ') || '표본 준비 중')} · 10분 간격 수집(KST).${when ? ` ${esc(when)}이에요.` : ''}</p>`);
   if (notReady) parts.push('<p>SOOP은 아직 쌓인 기록이 충분하지 않아 통계를 준비하고 있어요. 그동안 전체 통계와 치지직 통계를 확인해 주세요.</p>');
   if (board.summary) parts.push(`<section><h2>지금 판도</h2><p>${esc(board.summary)}</p></section>`);
   const cards = board.platforms.filter((card) => platform === 'ALL' || card.platform === platform);
@@ -95,6 +95,6 @@ export function renderBoardPage(html: string, path: string, title: string, descr
   html = html.replace(/<link\b[^>]*rel="(?:canonical|alternate)"[^>]*>/g, '');
   html = html.replace(/<script\b[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/g, '');
   const structured = { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: canonical, inLanguage: 'ko' };
-  html = html.replace('</head>', `<meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(canonical)}"><meta name="robots" content="${noindex ? 'noindex,follow' : 'index,follow'}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:type" content="website"><meta property="og:image" content="https://vdebut.live/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><script type="application/ld+json">${activityJson(structured)}</script>${INITIAL_PAGE_LOADING_HEAD}</head>`);
+  html = html.replace('</head>', `<meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(canonical)}"><meta name="robots" content="${noindex ? 'noindex,follow' : 'index,follow'}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:type" content="website"><meta property="og:image" content="https://vdebut.live/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://vdebut.live/og-image.png"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><script type="application/ld+json">${activityJson(structured)}</script>${INITIAL_PAGE_LOADING_HEAD}</head>`);
   return html.replace(/<div id="root">[\s\S]*?<\/div>/, initialPageRoot(body, '화면을 불러오고 있어요'));
 }

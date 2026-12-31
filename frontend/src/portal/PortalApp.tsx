@@ -4,6 +4,7 @@ import { applyPageSeo } from '../utils/applyPageSeo';
 import { t, usePortalLocale, setPortalLanguage, portalLanguagePath, PortalLanguage } from './portalLocale';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { CalendarDays, Heart, Menu, Plus, Search, X, BarChart3 } from 'lucide-react';
+import { NewYearPopup } from './NewYearPopup';
 import { CalendarPage } from './CalendarPage';
 import { PortalGuide } from './PortalLearning';
 import { PortalLink, PortalState } from './PortalUi';
@@ -71,7 +72,10 @@ export function PortalApp() {
   }, [location, path, profile, isAnalytics, language, error, loading, needsProfiles, isCreator, single.missing]);
   const dataProps = { profiles, loading, error, refresh, onNavigate: navigate };
   let content;
-  if (path === '/') content = <CalendarPage {...dataProps} />;
+  if (path === '/') content = <>
+    <CalendarPage {...dataProps} />
+    {!location.includes('#') && !loading && !error && <NewYearPopup profiles={profiles} onNavigate={navigate} />}
+  </>;
   else if (path === '/upload' || path === '/creators/register') content = <RegistrationPage key={path} profileOnly={path === '/creators/register'} onNavigate={navigate} />;
   else if (path === '/creators' || path === '/me/favorites') content = <DirectoryPage key={path} {...dataProps} favoritesOnly={path === '/me/favorites'} />;
   else if (segments[0] === 'submissions' && segments.length === 2) content = <SubmissionStatusPage key={segments[1]} id={segments[1]} onNavigate={navigate} />;

@@ -1169,6 +1169,138 @@ YouTube에서 데뷔 공지 보기|||YouTubeでデビュー告知を見る|||See
 채널 미리 보기|||チャンネルを見る|||Preview the channel
 최근 4주 동안 평일엔 주 {0}일, 주말엔 주 {1}일 방송했어요.|||直近4週間、平日は週{0}日、週末は週{1}日配信しました。|||Over the last 4 weeks: {0} weekdays and {1} weekend days a week.
 {0}요일은 보통 쉬었어요.|||{0}曜日はたいてい休みでした。|||Usually off on {0}.
+데뷔 일정 조사 방법|||デビュー情報の調べ方|||How we find debut dates
+X(구 트위터) 플랫폼별 타깃 검색 쿼리 및 해시태그 서치: 전체 공통 키워드와 플랫폼별 고유 해시태그(#치지직_데뷔, #SOOP_데뷔, #유튜브_데뷔, #트위치_데뷔)를 통해 스트리머가 직접 올린 데뷔 일정 공지 트윗을 수집합니다.|||X（旧Twitter）で共通のキーワードや各配信サービスのタグ（#치지직_데뷔、#SOOP_데뷔、#유튜브_데뷔、#트위치_데뷔）を検索し、配信者本人の告知を集めます。|||We search X (formerly Twitter) for announcements from creators using common keywords and platform tags such as #치지직_데뷔, #SOOP_데뷔, #유튜브_데뷔 and #트위치_데뷔.
+스트리밍 플랫폼 내부 직접 서치: YouTube 라이브 대기방, 치지직 라운지 공지글, SOOP 방송국 주간 시간표, Twitch 스케줄러를 직접 확인하여 방송 시작 일시를 교차 확인합니다.|||YouTubeの待機枠、CHZZKのラウンジ、SOOPの週間予定表、Twitchのスケジュールで配信開始日時を照合します。|||We check start times against YouTube waiting rooms, CHZZK Lounge posts, SOOP weekly schedules and Twitch schedules.
+사칭 및 허위 방지를 위한 양방향 링크 교차 검증: 소셜 계정과 방송국 채널 간의 상호 링크가 온전히 일치하는지 확인하여 허위 제보와 타인 사칭을 방지합니다.|||なりすましや誤った情報を防ぐため、SNSと配信チャンネルが互いにリンクされているかを確認します。|||To catch impersonation and false reports, we check that social accounts and streaming channels link back to each other.
+비주얼 애셋 및 세부 일정 데이터 추출: 공식 포스터와 프로필 이미지를 확보하고 정확한 기준 시간대를 기록합니다.|||公式ポスターやプロフィール画像を確認し、配信日時とタイムゾーンを記録します。|||We collect official posters and profile images and record the start time and time zone.
+데뷔 일정 제보하기|||デビュー情報を知らせる|||Submit a debut date
+데뷔 일정 등록 방법|||デビュー予定の登録方法|||How to list a debut
+경로 A. 운영 서치 기반 자동 등록: 정밀 서치로 확인된 공식 데뷔 일정을 큐에 적재하여 일정을 신속히 편성합니다.|||方法A　運営が公式情報を確認し、カレンダーへの登録を順次進めます。|||Option A. Our team finds and verifies official announcements, then queues the dates for the calendar.
+경로 B. 버튜버 및 팬 직접 수동 제보: 버튜버 본인 또는 팬이 방송 플랫폼과 일정, 출처 링크를 간편하게 제출할 수 있습니다.|||方法B　VTuber本人やファンが配信サービス、日時、出典のリンクを直接送れます。|||Option B. Creators and fans can submit the platform, date, time and a link to the announcement.
+운영진 육안 교차 검증 및 정식 발행: 모든 일정은 공지 원문과의 대조 검증을 거친 후 메인 캘린더와 알림 시스템에 정식 배포됩니다.|||運営が告知の原文と照合した後、カレンダーと通知に反映します。|||Our team checks each entry against the original announcement before publishing it on the calendar and enabling alerts.
+데뷔 일정 등록하기|||デビュー予定を登録|||List a debut
+버튜버 상세 프로필 등록|||VTuberのプロフィール登録|||Create a VTuber profile
+공식 소개 등록 페이지 접속: 소개 등록 메뉴를 통해 나만의 프로필 페이지를 개설할 수 있습니다.|||プロフィール登録メニューから自分の紹介ページを作成できます。|||Open the profile registration page to create your own profile.
+기본 프로필 정보 입력: 활동명과 캐릭터 이미지, 한 줄 소개와 소셜 링크를 입력해 신뢰를 높입니다.|||活動名、キャラクター画像、短い自己紹介、SNSのリンクを入力します。|||Add your creator name, character image, short bio and official social links.
+주력 방송 콘텐츠 및 카테고리 태깅: 주력 장르를 태그로 지정하여 취향이 맞는 시청자 유입을 유도합니다.|||配信の主なジャンルをタグにすると、同じ趣味の視聴者に見つけてもらいやすくなります。|||Tag your main streaming categories so viewers with similar interests can find you.
+티저 영상 및 대표 클립 연결: 첫 방송 전 쇼케이스 영상을 통해 매력을 각인시킵니다.|||初配信の前にティザーやおすすめのクリップで自分の魅力を伝えましょう。|||Share a teaser or a favorite clip to introduce yourself before your first stream.
+버튜버 소개 등록하기|||VTuberのプロフィールを登録|||Create a VTuber profile
+일정 변경 및 정보 수정|||日程変更と情報の訂正|||Change a date or correct information
+일정 변동 사유 발생 시 문의 접수: 일정이 변경되면 문의 페이지를 통해 수정된 공지와 변경 일시를 신속히 접수할 수 있습니다.|||予定が変わったら、お問い合わせページから新しい日時と告知のリンクをお送りください。|||If your plans change, send the new date, time and updated announcement through the contact page.
+운영진 확인 및 캘린더 즉시 업데이트: 공식 공지 원문을 확인한 후 캘린더 일정을 실시간으로 수정 반영합니다.|||運営が公式告知を確認し、カレンダーを更新します。|||Our team checks the official announcement and updates the calendar.
+캘린더 저장 시청자를 위한 알림 안내: 개인 캘린더에 일정을 저장한 팬들을 위해 변경 사항을 명확히 고지합니다.|||個人のカレンダーに保存した方にも変更が伝わるよう、新しい日時を明記してください。|||Clearly announce the new date and time for viewers who saved the event to their calendars.
+수정 및 변경 문의하기|||変更・訂正を依頼|||Request a correction
+캘린더 및 알림 기능 활용|||カレンダーと通知の使い方|||Use the calendar and alerts
+관심 버튜버 보관: 좋아하는 신입 스트리머를 관심 목록에 담아 첫 방송 소식을 지속적으로 챙길 수 있습니다.|||気になる新人VTuberをお気に入りに追加すると、初配信の情報をまとめて確認できます。|||Save new creators to your favorites to follow their debut plans.
+스마트폰 캘린더 연동 및 알림 수신: 일정 파일을 다운로드하여 구글/애플 캘린더 알림을 간편하게 설정합니다.|||予定ファイルをダウンロードして、GoogleカレンダーやAppleカレンダーで通知を設定できます。|||Download the event file to set reminders in Google Calendar or Apple Calendar.
+글로벌 타임존 자동 변환: 전 세계 어디서든 거주지 로컬 시각으로 데뷔 시간을 정확하게 파악합니다.|||世界のどこにいても、現地時間でデビュー日時を確認できます。|||See debut times in your local time zone wherever you are.
+데뷔 캘린더 살펴보기|||デビューカレンダーを見る|||Explore the debut calendar
+방송 통계 데이터 분석|||配信統計の読み方|||Understand streaming statistics
+조회 기간 및 플랫폼 필터 설정: 플랫폼과 기간별 트렌드를 명확히 비교합니다.|||期間と配信サービスを選び、傾向を比較します。|||Select a date range and platform to compare trends.
+방송 활동과 방송 시작 빈도 비교: 경쟁도와 신규 방송 시작 시점을 입체적으로 파악합니다.|||配信中のチャンネル数と新たに始まる配信の数を比較し、混み合う時間帯を調べます。|||Compare active channels and new stream starts to see when the schedule gets busy.
+나만의 지속 가능한 방송 루틴 설계: 무리한 일정 대신 꾸준히 지속할 수 있는 나만의 방송 주기를 찾습니다.|||無理なく続けられる自分の配信ペースを見つけましょう。|||Choose a streaming routine you can maintain.
+국가와 플랫폼 조건에 관계없이 시간이 확정된 모든 일정을 저장해요.|||国や配信サービスの絞り込みにかかわらず、開始時刻が確定したすべての予定を保存します。|||Save all events with confirmed start times, regardless of country or platform filters.
+데뷔 예정|||デビュー予定|||Upcoming debut
+위클리 스케줄|||今週の予定|||Weekly schedule
+※ 방송 일정이 변경될 수 있으니 상세 소개 및 공식 공지를 확인해 주세요.|||※ 配信予定は変更される場合があります。プロフィールと公式告知をご確認ください。|||Schedules may change. Check the creator’s profile and official announcements.
+전체 가이드|||ガイド一覧|||Full guide
+신입 버튜버 데뷔 일정 조사부터 캘린더 등록, 상세 프로필 작성, 정보 수정 및 방송 통계 활용까지의 전체 프로세스를 안내합니다.|||新人VTuberのデビュー情報の調べ方から、予定の登録、プロフィールの作成、情報の訂正、配信統計の活用までを紹介します。|||Learn how we find debuts, how to list a date, create a profile, request changes and use streaming statistics.
+X(트위터) 타깃 검색어 & 해시태그|||X（旧Twitter）の検索語とハッシュタグ|||Search terms and hashtags on X
+플랫폼 내부 직접 서치 경로|||配信サービスでの確認方法|||Where to check on the platform
+운영진 검증 원칙|||運営の確認方針|||How we verify information
+경로 A|||方法A|||Option A
+운영 서치 기반 자동 등록|||運営による自動登録|||Listings found by our team
+1단계 정밀 서치를 통해 공식 공지와 대기방이 확인된 일정을 운영진이 데이터베이스에 1차 등록하며, 방송국 고유 ID 기준으로 중복을 방지하고 데뷔 일정 큐에 안전하게 적재합니다.|||運営が公式告知と待機枠を確認して予定を登録します。チャンネルIDで重複を防ぎ、順次カレンダーに掲載します。|||We record dates confirmed by an official announcement and a waiting room. We use channel IDs to prevent duplicates before queuing each listing.
+경로 B|||方法B|||Option B
+버튜버 및 팬 직접 수동 제보|||VTuber本人やファンからの情報提供|||Submissions from creators and fans
+버튜버 본인 또는 데뷔를 응원하는 팬이 [데뷔 일정 등록] 페이지에서 방송 플랫폼, 채널 주소, 데뷔 예정 일시, 공식 공지 출처 링크를 직접 입력하여 신청합니다.|||「デビュー予定を登録」から、配信サービス、チャンネルURL、デビュー予定日時、公式告知のリンクを入力してください。|||On the debut registration page, enter the platform, channel URL, planned date and time, and a link to the official announcement.
+참고사항|||補足|||Notes
+실전 팁 & 주의사항|||ヒントと注意点|||Tips and reminders
+등록된 버튜버 소개 보기|||登録済みのVTuberを見る|||Browse VTuber profiles
+다가오는 데뷔 라인업|||まもなくデビュー|||Upcoming debuts
+이번 주 등록 데뷔|||今週の登録デビュー|||Debuts listed this week
+{0}월 전체 데뷔|||{0}月の全デビュー|||All debuts in month {0}
+다가오는 데뷔 스포트라이트|||注目のデビュー予定|||Upcoming debut spotlight
+{0} {1}|||{0} {1}|||{0} {1}
+소개와 데뷔 일정을 확인할 수 있는 링크예요.|||プロフィールとデビュー予定を確認できるリンクです。|||This link opens the profile and debut schedule.
+오늘 첫 방송!|||本日初配信！|||First stream today!
+첫 데뷔 방송 예정 일시|||初配信の予定日時|||Scheduled debut time
+캘린더 일정 저장 (.ics)|||カレンダーに保存（.ics）|||Save to calendar (.ics)
+신규 버튜버의 첫 만남을 응원해 주세요.|||新人VTuberの初配信を応援しましょう。|||Cheer on a new VTuber’s first stream.
+신규 버튜버|||新人VTuber|||New VTuber
+공개 예정|||近日公開|||Coming soon
+새로운 이야기의 첫 페이지를 함께 써내려가요.|||新しい物語の最初のページを一緒に作りましょう。|||Be part of the first chapter of a new story.
+강조 포인트별 카드 시안 비교|||強調する内容別のカード比較|||Compare card layouts
+시안 1: 일정·타이밍 강조|||案1　日程とタイミング|||Layout 1 · Schedule and timing
+시안 2: 프로필·소개 강조|||案2　プロフィールと紹介|||Layout 2 · Profile and bio
+시안 3: 세계관·크레딧 강조|||案3　世界観とクレジット|||Layout 3 · Lore and credits
+/|||/|||/
+활동명, 공식 그룹, 종족, 해시태그로 찾아보세요|||活動名、公式グループ、種族、ハッシュタグで検索|||Search by name, group, species or hashtag
+검색어 지우기|||検索語を消去|||Clear search
+{0} 플랫폼 필터|||{0}の配信サービス絞り込み|||{0} platform filter
+상세 탐색 조건|||詳細な絞り込み|||More filters
+정렬 기준|||並べ替え|||Sort by
+데뷔 임박순 (신인 우선)|||デビューが近い順（新人優先）|||Upcoming debuts first
+최근 데뷔순|||デビューが新しい順|||Most recent debuts
+이름 가나다순|||名前順|||Name A–Z
+검색어나 탐색 조건을 바꿔서 다시 찾아보세요.|||検索語や絞り込み条件を変えてみてください。|||Try a different search or change your filters.
+모든 조건 초기화|||すべての条件をリセット|||Reset all filters
+🌟 이런 버튜버는 어떠세요?|||🌟 こちらのVTuberはいかがですか？|||🌟 You might also like these VTubers
+치지직·SOOP·YouTube·Twitch 신입 버튜버의 데뷔 일정과 방송 소개를 한곳에 모아 첫 만남을 연결하는 VDébut 서비스 소개입니다.|||VDébutは、CHZZK、SOOP、YouTube、Twitchの新人VTuberのデビュー予定と配信紹介をまとめ、ファンとの出会いをつなぐサービスです。|||VDébut brings together debut schedules and introductions for new VTubers on CHZZK, SOOP, YouTube and Twitch so fans can discover their first streams.
+VDébut의 데뷔 일정 변경, 버튜버 소개 수정·삭제, 권리 침해 및 부적절한 콘텐츠 신고를 관련 페이지 주소와 함께 접수해 주세요.|||VDébutのデビュー予定の変更、プロフィールの訂正・削除、権利侵害や不適切な内容の報告は、該当ページのURLを添えてお送りください。|||Send us the relevant page URL to update a debut date, correct or remove a profile, or report a rights violation or inappropriate content on VDébut.
+조사 방법|||調査方法|||Research
+VDébut 운영진이 웹상에서 다가오는 신규 버튜버의 첫 방송 일정을 발굴하고 검증하는 구체적 서치 프로세스|||VDébut運営が新人VTuberの初配信情報を探し、確認するまでの流れです。|||How the VDébut team finds and verifies upcoming first streams.
+X(구 트위터) 플랫폼별 타깃 검색 쿼리 및 해시태그 서치: 전체 공통 키워드([해당 월] 데뷔, 데뷔 D-DAY, #버튜버_데뷔, #신입버튜버) 및 송출 플랫폼별 태그(#치지직_데뷔, #SOOP_데뷔, #유튜브_데뷔, #트위치_데뷔)를 검색하여 신규 데뷔 예고 트윗을 수집하고, 프로필 바이오의 데뷔 목표 시점을 정기 추적합니다.|||Xで「[해당 월] 데뷔」「데뷔 D-DAY」、#버튜버_데뷔、#신입버튜버 や配信先別のタグ（#치지직_데뷔、#SOOP_데뷔、#유튜브_데뷔、#트위치_데뷔）を検索し、プロフィールに記載された予定時期も定期的に確認します。|||We search X for terms like “[해당 월] 데뷔” and “데뷔 D-DAY”, general tags such as #버튜버_데뷔 and #신입버튜버, and platform tags like #치지직_데뷔, #SOOP_데뷔, #유튜브_데뷔 and #트위치_데뷔. We also check creator bios for updated debut dates.
+스트리밍 플랫폼 내부 직접 서치: YouTube 실시간 스트리밍 대기방 및 최초 공개 필터, 치지직 루키 채널 라운지 공지사항, SOOP 버추얼 카테고리 신규 방송국 알림판 및 주간 시간표 이미지, Twitch 스케줄러 탭을 직접 탐색하여 예정 일시를 추출합니다.|||YouTubeのライブ待機枠やプレミア公開予定、CHZZKの新人チャンネルのラウンジ、SOOPのバーチャル配信者の掲示板や週間予定表、Twitchのスケジュールで日時を確認します。|||We check scheduled YouTube live streams and Premieres, CHZZK Lounge announcements, SOOP channel notices and weekly schedules, and the Schedule tab on Twitch.
+사칭 및 허위 방지를 위한 양방향 링크 교차 검증: 소셜 프로필에 등록된 방송국 주소와 방송국 소개글의 소셜 링크가 상호 일치하는지 대조하여 타인 사칭, 허위 사칭, 도용 등록을 원천 차단합니다.|||なりすましや無断登録を防ぐため、SNSのプロフィールと配信チャンネルの紹介欄が互いに正しくリンクされているかを照合します。|||To prevent impersonation and unauthorized listings, we check that the social profile and streaming channel link back to each other.
+비주얼 애셋 및 세부 일정 데이터 추출: 공식 데뷔 일정표 포스터 원본 이미지, 대표 캐릭터 프로필 일러스트, 확정된 시작 일시(기준 시간대 포함)를 추출하여 캘린더 등록 데이터로 정제합니다.|||公式の告知ポスター、キャラクターのプロフィール画像、確定した開始日時とタイムゾーンをカレンダー登録用に整理します。|||We prepare the official debut poster, character artwork and confirmed start time, including the time zone, for the calendar.
+모든 수집 데이터는 출처 원문 링크가 보존되며, 사칭이나 허위 정보를 걸러내기 위해 운영진의 검증 절차를 필수로 거칩니다.|||すべての情報に出典のリンクを残し、運営がなりすましや誤情報がないか確認します。|||We keep the original source link for every entry and review it for impersonation and false information.
+등록 방법|||登録方法|||Registration
+수집된 일정과 이용자 제보가 캘린더에 편성되는 2가지 유입 경로|||運営が見つけた予定と、皆さんから寄せられた予定を掲載するまでの流れです。|||The two ways a debut gets listed on the calendar.
+경로 A. 운영 서치 기반 자동 등록: 1단계 정밀 서치를 통해 공식 공지와 대기방이 확인된 일정을 운영진이 데이터베이스에 1차 등록하며, 방송국 고유 ID 기준으로 중복을 방지하고 데뷔 일정 큐에 안전하게 적재합니다.|||方法A　運営が公式告知と待機枠を確認して予定を登録し、チャンネルIDで重複を防いでから掲載待ちの一覧に追加します。|||Option A. Our team verifies announcements and waiting rooms, checks channel IDs for duplicates and queues confirmed dates for publication.
+경로 B. 버튜버 및 팬 직접 수동 제보: 버튜버 본인 또는 데뷔를 응원하는 팬이 [데뷔 일정 등록] 페이지에서 방송 플랫폼(치지직/SOOP/YouTube/Twitch), 채널 주소, 데뷔 예정 일시, 공식 공지 출처 링크를 직접 입력하여 신청합니다.|||方法B　VTuber本人やファンが登録ページで配信先（CHZZK、SOOP、YouTube、Twitch）、チャンネルURL、予定日時、公式告知のリンクを入力します。|||Option B. Creators and fans can submit a CHZZK, SOOP, YouTube or Twitch channel URL, planned date and time, and an official announcement link.
+운영진 육안 교차 검증 및 정식 발행: 자동 등록이든 수동 제보든 검증되지 않은 일정은 캘린더에 바로 노출되지 않으며, 운영진이 첨부된 출처 공지 원문을 직접 육안으로 확인하여 사칭과 허위 정보를 걸러낸 후 최종 승인 발행합니다.|||どちらの方法でも、運営が元の告知を確認し、なりすましや誤情報がないと判断した予定だけを公開します。|||For both methods, our team checks the original announcement for impersonation and false information before approving the listing.
+날짜나 시작 시간이 아직 정해지지 않은 상태라도 등록 폼에서 [날짜/시간 미정] 상태를 선택해 사전 제보할 수 있습니다.|||日付や開始時刻が決まっていなくても、登録フォームで「日付未定」または「時間未定」を選んで送信できます。|||You can submit a debut before the date or time is confirmed. Select the corresponding “To be announced” option in the form.
+데뷔 일정 등록 화면에서 플랫폼과 방송 시작 일시, 공지 링크를 입력하는 실제 화면|||配信先、開始日時、告知リンクを入力するデビュー予定登録画面|||Debut form showing the platform, start time and announcement link
+세부 등록|||プロフィール登録|||Profile setup
+일정이 등록된 버튜버가 시청자에게 매력을 전하는 상세 페이지 작성법|||デビュー予定を登録したら、自分の魅力が伝わるプロフィールを作りましょう。|||Once your debut is listed, create a profile that helps viewers get to know you.
+공식 소개 등록 페이지 접속: 상단 메뉴 또는 캘린더 카드에서 [버튜버 소개 등록] 페이지로 이동합니다.|||上部メニューまたはカレンダーのカードからVTuberのプロフィール登録画面を開きます。|||Open the profile registration page from the top menu or a calendar card.
+기본 프로필 정보 입력: 활동명(한글/영문), 사용 권한이 있는 대표 캐릭터 프로필 이미지, 한눈에 기억되는 시그니처 한 줄 소개, 공식 SNS 및 팬카페 링크를 입력합니다.|||活動名（韓国語・英語）、使用許可のあるキャラクター画像、短い自己紹介、公式SNSやファンコミュニティのリンクを入力します。|||Add your name in Korean and English, character art you have permission to use, a memorable one-line bio and links to official social accounts and fan communities.
+주력 방송 콘텐츠 및 카테고리 태깅: 종합 게임, 노래, 저스트 채팅, 라디오, 그림/아트, ASMR 등 주력 방송 장르를 선택하여 팬들의 취향 필터에 노출되도록 설정합니다.|||ゲーム、歌、雑談、ラジオ、イラスト、ASMRなどのジャンルを選ぶと、視聴者が好みで絞り込んだときに見つけてもらえます。|||Choose categories such as variety gaming, singing, Just Chatting, radio, art or ASMR so viewers can find you through filters.
+티저 영상 및 대표 클립 연결: 첫 방송 전에 시청자가 목소리와 Live2D/3D 비주얼을 미리 볼 수 있도록 유튜브 쇼케이스 영상 및 티저 클립 URL을 연동합니다.|||YouTubeの紹介動画やティザーをリンクすると、初配信の前に声やLive2D・3Dモデルを見てもらえます。|||Link to a YouTube showcase or teaser so viewers can hear your voice and see your Live2D or 3D model before your debut.
+프로필 사진과 영상은 반드시 본인에게 사용 권한이 있는 자료로 준비해 주세요. 아직 확정되지 않은 세부 계획은 무리하게 작성하지 않아도 괜찮습니다.|||使用権のある画像や動画をご用意ください。まだ決まっていない内容は空欄で構いません。|||Only use images and videos you have permission to share. Leave unconfirmed details blank.
+버튜버 소개 등록 폼에서 채널 링크와 활동명, 프로필 정보를 입력하는 실제 등록 화면|||チャンネルURL、活動名、プロフィール情報を入力する登録画面|||Profile form showing the channel link, creator name and profile details
+수정 방법|||変更方法|||Corrections
+방송 날짜 연기나 시간 변동이 발생했을 때 신속하게 갱신하는 절차|||配信の延期や開始時刻の変更をすばやく反映する手順です。|||How to update a postponed debut or a new start time.
+일정 변동 사유 발생 시 문의 접수: 장비 세팅 지연, 모델링 수정, 건강 문제 등으로 데뷔가 연기된 경우 [문의하기] 페이지로 이동하여 활동명, 기존 주소, 변경된 일시, 수정된 공식 공지 링크를 제출합니다.|||機材の準備、モデルの調整、体調などで延期する場合は、お問い合わせから活動名、元のページのURL、新しい日時、変更告知のリンクをお送りください。|||If equipment delays, model changes or health issues affect your debut, send your name, the original page URL, new start time and updated announcement through the contact page.
+운영진 확인 및 캘린더 즉시 업데이트: 접수된 수정 요청과 수정된 공지 원문을 운영진이 대조 확인한 후, VDébut 캘린더의 데뷔 날짜와 시간표를 즉시 최신 정보로 동기화 갱신합니다.|||運営が変更依頼と公式告知を照合し、VDébutカレンダーの日時を更新します。|||We check your request against the updated announcement and promptly change the date and time on the VDébut calendar.
+캘린더 저장 시청자를 위한 알림 안내: 개인 캘린더(구글/애플)로 일정을 내려받은 시청자가 헛걸음하지 않도록, 변경된 날짜와 시간을 확인할 수 있도록 공지 확인을 안내합니다.|||GoogleやAppleのカレンダーに保存した視聴者にも、新しい日時を公式告知で確認するようお知らせください。|||Remind viewers who saved the event in Google or Apple Calendar to check the updated announcement for the new date and time.
+저장된 일정은 자동 동기화 구독이 아니므로, 일정 변경 공지가 확인되면 개인 캘린더의 날짜와 시간도 직접 수정해 주셔야 합니다.|||保存した予定は自動で同期されません。変更があった場合はご自分のカレンダーも更新してください。|||Saved events do not sync automatically. Update your own calendar if the date or time changes.
+캘린더 활용|||カレンダーの活用|||Calendar tools
+시청자가 좋아하는 신입 버튜버의 첫 방송을 놓치지 않도록 돕는 팬 편의 기능|||お気に入りの新人VTuberの初配信を見逃さないための機能です。|||Tools to help you catch a favorite creator’s first stream.
+관심 버튜버 보관 (하트 버튼): 마음에 드는 소개 카드의 하트 버튼을 누르면 브라우저 관심 목록에 안전하게 보관되며, 상단 헤더의 하트 아이콘을 통해 언제든지 모아볼 수 있습니다.|||紹介カードのハートを押すと、このブラウザのお気に入りに保存されます。上部のハートから一覧を確認できます。|||Tap the heart on a profile card to save it in this browser. Use the heart at the top to see your favorites.
+스마트폰 캘린더 연동 및 방송 알림 수신: 데뷔 카드에서 [알림 저장] 또는 [.ics 다운로드] 버튼을 눌러 구글/애플 캘린더 앱에 일정을 자동 등록하고, 방송 시작 10분 전 푸시 알림을 받습니다.|||デビューカードで通知の保存または.icsのダウンロードを選び、GoogleやAppleのカレンダーに追加すると、開始10分前の通知を設定できます。|||Choose the reminder or .ics download on a debut card and add the event to Google or Apple Calendar for a reminder 10 minutes before the stream.
+글로벌 타임존 자동 변환: 해외 거주 시청자 및 글로벌 버튜버 방송을 시청자의 PC/스마트폰 현지 시각으로 자동 변환하며, 캘린더 상단 시간대 드롭다운을 통해 자유롭게 기준 시각을 변경할 수 있습니다.|||配信時刻はパソコンやスマートフォンの現地時間に変換されます。カレンダー上部のメニューで別のタイムゾーンも選べます。|||Times adapt to your computer or phone’s time zone. You can also choose another time zone at the top of the calendar.
+관심 목록은 현재 사용하는 웹 브라우저의 로컬 스토리지에 안전하게 보관되므로, 다른 기기나 브라우저에서는 별도로 저장해 주셔야 합니다.|||お気に入りはお使いのブラウザに保存されます。別の端末やブラウザではあらためて保存してください。|||Favorites are stored in this browser. Save them again if you switch browsers or devices.
+실제 데뷔 카드에서 하트를 눌러 관심 목록에 보관하고 캘린더 알림 일정을 다운로드하는 화면|||デビューカードでお気に入りに追加し、カレンダー用の予定をダウンロードする画面|||Debut card with the favorite button and calendar download
+데이터 분석|||データ分析|||Data analysis
+플랫폼별 누적 데이터를 바탕으로 나만의 최적 방송 전략 수립|||配信サービスごとの過去のデータを参考に、自分に合う配信計画を立てましょう。|||Use historical data from each platform to plan your streams.
+조회 기간 및 플랫폼 필터 설정: [방송 통계] 메뉴로 이동하여 분석할 기간(최근 7일/30일)과 플랫폼(치지직, SOOP)을 선택합니다.|||「配信統計」で期間（過去7日間または30日間）と配信サービス（CHZZKまたはSOOP）を選びます。|||Open streaming statistics and select the last 7 or 30 days and a platform, CHZZK or SOOP.
+방송 활동(경쟁도)과 방송 시작 빈도 비교: 시간대별 평균 방송 채널 수(동시간대 경쟁 강도)와 새롭게 시작되는 방송 횟수를 교차 분석하여 신규 시청자 유입률이 높은 시간대를 발굴합니다.|||時間帯ごとの平均配信チャンネル数と新しく始まる配信数を比較し、新しい視聴者に出会えそうな時間を探します。|||Compare the average number of active channels with new stream starts by time of day to explore when you might reach new viewers.
+나만의 지속 가능한 방송 루틴 설계: 단순히 경쟁이 적은 시간대만 고르기보다, 스트리머 본인의 컨디션과 콘텐츠 준비 시간에 맞춰 꾸준히 이어갈 수 있는 정기 방송 루틴을 수립합니다.|||混雑度だけで決めず、体調や準備時間も考えて、無理なく続けられる配信ペースを選びましょう。|||Consider your energy and preparation time as well as competition when choosing a schedule you can keep.
+방송 통계의 모든 지표는 한국 시간(KST)을 기준으로 집계되며, 시간대별 그리드 칸을 클릭하면 세부 방송 이력을 확인할 수 있습니다.|||配信統計は韓国標準時（KST）で集計します。時間帯のマスを選ぶと配信履歴を確認できます。|||Statistics use Korea Standard Time (KST). Select a time slot in the grid to see stream history.
+플랫폼별 실시간 순위와 요일·시간대별 방송 데이터를 조회하는 실제 방송 통계 화면|||配信サービス別のリアルタイム順位と曜日・時間帯別の配信データを表示する画面|||Streaming statistics showing live rankings by platform and activity by day and hour
+치지직 (CHZZK)|||CHZZK|||CHZZK
+치지직 루키 채널 및 방송국 라운지(게시판) 공지사항의 첫 방송 안내문 및 일정표 이미지 직접 서치|||新人チャンネルのラウンジや掲示板で初配信の告知や予定表の画像を確認します。|||Check new CHZZK channels and Lounge posts for first-stream announcements and schedule images.
+SOOP (숲)|||SOOP|||SOOP
+버추얼 카테고리 신규 방송국 및 크루/클럽 알림판에 등록된 첫 방송 공지글과 주간 시간표 이미지 직접 서치|||バーチャルカテゴリーの新規チャンネルやクルー・クラブの掲示板で初配信の告知や週間予定表を確認します。|||Check new virtual creator channels and crew or club boards for debut announcements and weekly schedules.
+YouTube (유튜브)|||YouTube|||YouTube
+유튜브 검색 필터(실시간 대기방 및 최초 공개 예정)를 활용해 사전에 생성된 라이브 대기실의 공식 예정 일시 추출|||ライブ配信やプレミア公開の絞り込みを使い、待機ページに記載された開始予定日時を確認します。|||Use live and upcoming Premiere filters to find the official start time on the waiting page.
+Twitch (트위치)|||Twitch|||Twitch
+버추얼 스트리머 카테고리 태그 및 채널 스케줄러(Schedule) 탭에 등록된 첫 방송 예정 일시 직접 서치|||バーチャル配信者のタグやチャンネルのスケジュールタブで初配信の日時を確認します。|||Check VTuber tags and the channel’s Schedule tab for the planned debut time.
+새해 복 많이 받으세요!!|||あけましておめでとうございます!!|||Happy New Year!!
+신년 데뷔 버튜버|||新年デビューのVTuber|||New Year VTuber debuts
 `.trim().split('\n');
 
 export const PORTAL_TRANSLATIONS: Record<string, readonly [string, string]> = { ...PROFILE_CONTENT_TRANSLATIONS, ...Object.fromEntries(rows.map((row) => {

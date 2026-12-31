@@ -7,6 +7,7 @@ import { publicResponseCache } from './services/publicResponseCache';
 import { normalizeStreamerQuery } from '../../shared/statisticsStreamerSearch';
 const STATIC_IMAGE_CACHE_CONTROL = 'public, max-age=2592000, stale-while-revalidate=86400';
 import { Hono } from 'hono';
+import { readBoardProfiles } from './services/portalProfileRepository';
 import { portalApi, readPublicPortalProfiles, readPublicPortalProfilesBetween, readPublicPortalProfileBySlug, portalAdminStreamers, deletePortalProfile } from './services/portalService';
 import { renderPortalPage, portalSitemap, readRecentBroadcastCounts } from './services/portalPageService';
 import { portalPageSeo } from '../../shared/portalSeo';
@@ -193,7 +194,7 @@ app.use('*', async (c, next) => {
         channel30 = (await cachedBoard(boardCache(), key, () => getAnalyticsChannelBoard(c.env.DB, profileKey, 30), boardCacheSeconds, (p) => c.executionCtx.waitUntil(p))).data as AnalyticsChannelBoard | null;
       } catch (error) { console.warn('[Portal] Profile channel summary failed', String(error)); }
     }
-    // 검색 허용 기준(기획문서 41번 A1): 직접 쓴 소개 100자, 또는 50자 + 최근 30일 방송 5회. 못 미치면 검색에서만 뺀다.
+    // 소개 분량과 최근 30일 방송 수가 검색 기준에 못 미쳐도 공개 상세 주소는 유지한다.
     const autoChannel = !!profile && (isAutoRegisteredChannelProfile(profile) || !isProfileIndexable(profile, channel30?.kpis.broadcasts || 0));
     if (autoChannel && !(seo.privatePage || missing)) c.header('X-Robots-Tag', 'noindex, follow');
     const html = renderPortalPage(await response.text(), url, profile, profiles, channel30);
@@ -252,7 +253,7 @@ const sitemapXmlHandler = async (c: any) => {
     return c.text('개발 사이트는 검색 대상에서 제외합니다.', 404);
   }
   const baseUrl = 'https://vdebut.live';
-  // 새 플랫폼에서는 기존 소개와 승인된 신규 소개를 모두 검색 목록에 포함한다.
+  // 공개 목록에서 검색 노출 기준까지 충족한 소개만 사이트맵에 넣는다.
   if (c.env.PORTAL_ENABLED === 'true') {
     const profiles = await readPublicPortalProfiles(c.env.DB);
     const broadcasts = await readRecentBroadcastCounts(c.env.DB, Date.now());
@@ -1433,13 +1434,8 @@ const renderActivityPageResponse = async (c: any) => {
     channel = `${channel.split(':')[0].toUpperCase()}:${channel.split(':')[1].toLowerCase()}`;
     // 등록 버튜버의 채널 통계는 버튜버 상세의 '방송 기록' 탭이 대표 주소다(기획 39·40번 C안). 공개 소개가 있으면 그리로 보낸다.
     try {
-      const [platformKey, idKey] = channel.split(':');
-      const mapped = await c.env.DB.prepare('SELECT slug FROM portal_profile_channels WHERE channel_key = ? LIMIT 1').bind(channel).first().catch(() => null) as { slug: string } | null;
-      const legacy = mapped ? null : await c.env.DB.prepare(`SELECT i.slug FROM streamerChannel c JOIN streamerChannel_info i ON i.channel_id = c.id
-        WHERE c.platform = ? AND lower(c.channel_url) LIKE ? AND i.slug IS NOT NULL AND i.slug != ''
-          AND NOT (i.description = i.display_name || ' 스트리머의 채널입니다.' AND i.debut_time = '00:00') LIMIT 1`).bind(platformKey, `%/${idKey}`).first() as { slug: string } | null;
-      const slug = mapped?.slug || legacy?.slug;
-      if (slug && await readPublicPortalProfileBySlug(c.env.DB, slug)) return c.redirect(`/creator/${encodeURIComponent(slug)}?tab=record`, 301);
+      const [profile] = await readBoardProfiles(c.env.DB, channel);
+      if (profile) return c.redirect(`/creator/${encodeURIComponent(profile.slug)}?tab=record`, 301);
     } catch (error) { console.warn('[Statistics] Channel profile lookup failed', String(error)); }
     // 화면은 새 채널 통계(/api/analytics/board/channel)를 쓰므로, 첫 HTML은 예전 활동 집계 없이 이름 확인만 한다(검색 제외 페이지).
     try {
@@ -1522,9 +1518,9 @@ const renderActivityPageResponse = async (c: any) => {
       }
       const platform = url.pathname === '/analytics/chzzk' ? 'CHZZK' : url.pathname === '/analytics/soop' ? 'SOOP' : 'ALL';
       const [asset, board] = await Promise.all([assetPromise, loadBoardCached(c, platform)]);
-      const description = board.summary || '치지직·SOOP에서 지금 어떤 방송을 얼마나 보고 있는지 10분마다 모아 보여 줘요. 실시간 시청자, 인기 게임, 채널·태그 순위를 확인하세요.';
+      const description = board.summary || '수집한 방송의 시청자 추이와 인기 게임, 채널 순위를 확인하세요.';
       // 데이터가 준비되지 않은 플랫폼 화면(준비 중 안내뿐)은 미완성 페이지로 보이지 않게 검색에서 뺀다(정의서 5.12).
-      const unready = platform === 'SOOP' && !board.availability?.platformReady?.SOOP;
+      const unready = !board.asOf;
       if (unready && !noindex) c.header('X-Robots-Tag', 'noindex, follow');
       c.header('Cache-Control', 'public, max-age=60, s-maxage=120');
       return c.html(renderBoardPage(await asset.text(), url.pathname, boardPageTitle(platform), description, boardInitialBody(board, platform), noindex || unready));

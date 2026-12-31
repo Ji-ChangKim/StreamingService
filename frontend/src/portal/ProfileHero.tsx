@@ -166,18 +166,18 @@ function ShareButton({ profile, toast }: { profile: PortalProfile; toast: (text:
     <button type="button" className="vd-icon-btn txt" aria-expanded={open} aria-haspopup="dialog" onClick={click}><Share2 size={15} />{t('공유')}</button>
     {open && <div className="vd-share-pop" role="dialog" aria-label={t('{0} 소개 페이지 공유하기', [profile.displayName])}>
       <p className="h">{t('{0} 소개 페이지 공유하기', [profile.displayName])}</p>
-      <p className="s">{t('링크를 보내면 이름과 데뷔 정보가 담긴 카드로 보여요.')}</p>
+      <p className="s">{t('소개와 데뷔 일정을 확인할 수 있는 링크예요.')}</p>
       <div className="url"><span>{url.replace('https://', '')}</span><button type="button" className="vd-btn primary" onClick={copy}><Link2 size={15} />{t('링크 복사')}</button></div>
       <a className="vd-btn" href={`https://x.com/intent/post?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`} target="_blank" rel="noopener noreferrer"><XIcon size={15} />{t('X에 올리기')}</a>
     </div>}
   </div>;
 }
 
-export function ProfileHero({ profile, detail, month, now, favorites, toggle, toast }: { profile: PortalProfile; detail?: ProfileDetailResponse; month: AnalyticsChannelBoard | null; now: number; favorites: string[]; toggle: (slug: string) => void; toast: (text: string) => void }) {
+export function ProfileHero({ profile, detail, month, now, favorites, toggle, toast }: { profile: PortalProfile; detail?: ProfileDetailResponse; month: AnalyticsChannelBoard | null; now: number; favorites: string[]; toggle: (slug: string) => boolean; toast: (text: string) => void }) {
   const saved = favorites.includes(profile.slug);
   // 첫 HTML에 실려 온 통계가 있으면 바로 쓰고, 30일 통계를 받으면 같은 계산으로 바꾼다(숫자가 튀지 않음).
   const stats = month ? profileHeroStats(month, now) : readInitialHeroStats(profileChannelKey(profile));
-  const save = () => { toggle(profile.slug); if (!saved) toast(t('관심 목록에 담았어요. 데뷔 일정은 관심 목록에서 다시 볼 수 있어요.')); };
+  const save = () => { if (toggle(profile.slug) && !saved) toast(t('관심 목록에 담았어요. 데뷔 일정은 관심 목록에서 다시 볼 수 있어요.')); };
   const affiliation = profileAffiliation(profile);
   const live = detail?.broadcast.state === 'LIVE';
   return <section className="vd-hero" aria-labelledby="vd-hero-name">

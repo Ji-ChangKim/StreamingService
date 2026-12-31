@@ -72,7 +72,7 @@ export async function readRecentBroadcastCounts(db: D1Database, now: number): Pr
 export const PORTAL_FORM_PATHS = ['/upload', '/creators/register'];
 
 export function portalSitemap(profiles: PortalProfile[], broadcasts: Map<string, number> = new Map()): string {
-  // 검색 허용 기준을 채운 소개만 넣는다(직접 쓴 소개 100자, 또는 50자 + 최근 30일 방송 5회).
+  // 상세 페이지와 같은 isProfileIndexable 기준을 통과한 공개 소개만 넣는다.
   const profilePaths = profiles.filter((profile) => {
     if (!isPublicProfile(profile)) return false;
     const key = profile.platform === 'CHZZK' || profile.platform === 'SOOP' ? activityChannelKey(profile.platform, profile.channelUrl) : null;

@@ -14,7 +14,7 @@ export interface CachedBoard<T> { data: T | null; state: 'HIT' | 'STALE' | 'MISS
 
 // key: 슬롯 없는 기본 키(예: /api/analytics/board?platform=ALL). 슬롯 키·최신 키·계산 중 표시는 여기에서 붙인다.
 export async function cachedBoard<T extends { asOf: string | null }>(cache: Cache | undefined, key: URL, load: () => Promise<T | null>, cacheSeconds: (asOf: string | null) => number, wait: Wait, now = Date.now()): Promise<CachedBoard<T>> {
-  key.searchParams.set('v', '4');
+  key.searchParams.set('v', '5');
   const base = key.toString();
   const slotKey = marked(base, `slot-${new Date(Math.floor(now / 600000) * 600000).toISOString()}`);
   const latestKey = marked(base, 'latest');

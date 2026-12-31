@@ -74,3 +74,9 @@ dialog.wiki-contribution-dialog{--ink:#222b40;--sub:#7e869b;--line:#e9ecf4;--blu
 .wiki-design .activity-records :is(time,p,a){font-size:11px;color:var(--sub)}
 .wiki-design .activity-records a{display:inline-block;color:var(--blue);margin-top:8px}
 @container(max-width:480px){.wiki-design .calendar-platforms{padding:0 16px 16px}.wiki-design .calendar-controls input[type=month]{font-size:16px;max-width:158px}.wiki-design .calendar-actions button{padding:8px 8px}}
+
+.wiki-design .favorite-error {
+  position: fixed; z-index: 100; bottom: calc(20px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 14px 18px;
+  border-radius: 9px; background: #881b28; color: white; font-size: 14px; word-break: keep-all; overflow-wrap: break-word;
+}

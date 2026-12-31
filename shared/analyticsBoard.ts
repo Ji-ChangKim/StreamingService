@@ -2,7 +2,7 @@
 export type BoardPlatform = 'ALL' | 'CHZZK' | 'SOOP';
 export type Competition = '여유' | '보통' | '혼잡' | '경쟁 없음';
 
-export interface BoardPlatformCard { platform: 'CHZZK' | 'SOOP'; viewers: number; usualDelta: number | null; peakToday: number; bigCount: number }
+export interface BoardPlatformCard { platform: 'CHZZK' | 'SOOP'; viewers: number; usualCount?: number; usualDelta: number | null; peakToday: number; bigCount: number }
 export interface BoardTrendPoint { label: string; chzzk: number | null; soop: number | null; usual: number | null }
 export interface BoardGame { name: string; viewers: number; broadcasts: number; perBroadcast: number | null; competition: Competition; rankChange: number | null }
 export interface BoardRising { name: string; growth: number; viewers: number }
@@ -16,6 +16,8 @@ export interface BoardAvailability {
 }
 
 export interface AnalyticsBoard {
+  tagsAsOf?: string;
+  samples?: Array<{ platform: 'CHZZK' | 'SOOP'; count: number; partial: boolean; observedAt: string | null }>;
   availability: BoardAvailability;
   nowViewers: number; // 지금 회차에 수집된 모든 방송의 시청자 합(점유율 분모)
   asOf: string | null;

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useId, useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import type { BoardChannel } from '../../../../../shared/analyticsBoard';
 import { activityStreamerPath } from '../../../../../shared/activitySeo';
 
@@ -35,24 +35,34 @@ export function asOfLabel(asOf: string | null): string {
 // 10분 회차가 바뀐 뒤 새로고침·탭 복귀·다음 확인 때 새 집계를 받아 교체한다(정의서 5.10).
 const SLOT = 10 * 60000;
 export function useHourlyData<T extends { asOf: string | null; nextAt: string }>(url: string | null) {
-  const [state, setState] = useState<{ data: T | null; error: string; loading: boolean; missing: boolean }>({ data: null, error: '', loading: Boolean(url), missing: false });
-  const urlRef = useRef(url);
-  urlRef.current = url;
+  const blank = { url, data: null, error: '', loading: Boolean(url), missing: false };
+  const [result, setState] = useState<{ url: string | null; data: T | null; error: string; loading: boolean; missing: boolean }>(blank);
+  const state = result.url === url ? result : blank;
+  const pending = useRef<AbortController | null>(null);
   const load = useCallback(async () => {
-    if (!url) return;
-    setState((s) => ({ ...s, loading: true, error: '' }));
+    if (!url || pending.current) return;
+    const request = new AbortController();
+    pending.current = request;
+    const timeout = window.setTimeout(() => request.abort(), 20000);
+    setState(s => ({ url, data: s.url === url ? s.data : null, loading: true, error: '', missing: false }));
     try {
-      const response = await fetch(url, { headers: { Accept: 'application/json' } });
-      if (urlRef.current !== url) return;
-      if (response.status === 404) { setState({ data: null, error: '', loading: false, missing: true }); return; }
+      const response = await fetch(url, { signal: request.signal, headers: { Accept: 'application/json' } });
+      if (pending.current !== request) return;
+      if (response.status === 404) { setState({ url, data: null, error: '', loading: false, missing: true }); return; }
       if (!response.ok) throw new Error(String(response.status));
       const data = await response.json() as T;
-      setState({ data, error: '', loading: false, missing: false });
+      if (pending.current === request) setState({ url, data, error: '', loading: false, missing: false });
     } catch {
-      if (urlRef.current === url) setState((s) => ({ ...s, loading: false, error: '방송 통계를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.' }));
+      if (pending.current === request) setState(s => ({ ...s, loading: false, error: '방송 통계를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.' }));
+    } finally {
+      window.clearTimeout(timeout);
+      if (pending.current === request) pending.current = null;
     }
   }, [url]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    return () => { pending.current?.abort(); pending.current = null; };
+  }, [load]);
   useEffect(() => {
     const data = state.data;
     if (!data) return;
@@ -65,7 +75,12 @@ export function useHourlyData<T extends { asOf: string | null; nextAt: string }>
     window.addEventListener('focus', check);
     return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', check); window.removeEventListener('focus', check); };
   }, [state.data, load]);
-  return { ...state, reload: load };
+  const reload = () => {
+    pending.current?.abort();
+    pending.current = null;
+    return load();
+  };
+  return { ...state, reload };
 }
 
 // 데이터가 아직 없는 선택지는 음영 처리하고 누를 수 없게 한다. 데이터가 쌓이면 자동으로 켜진다(정의서 5.12).
@@ -100,21 +115,51 @@ const short = (n: number) => n >= 10000 ? `${Math.round(n / 1000)}k` : n >= 1000
 export interface ComboItem { key: string; bar: number | null; line?: number | null; tip: string; label?: ReactNode }
 
 // 막대(양) + 선(개수) 그래프. 대시보드 표 대신 쓴다(정의서 7.1 공통).
-export function ComboChart({ items, height = 220, barColor = 'var(--ab-bar)', lineColor = 'var(--ab-accent)', maxBarWidth = 44, lineMax, minColWidth }: { items: ComboItem[]; height?: number; barColor?: string; lineColor?: string; maxBarWidth?: number; lineMax?: number; minColWidth?: number }) {
+export function ComboChart({ overview = false, items, height = 220, barColor = 'var(--ab-bar)', lineColor = 'var(--ab-accent)', maxBarWidth = 44, lineMax, minColWidth }: { overview?: boolean; items: ComboItem[]; height?: number; barColor?: string; lineColor?: string; maxBarWidth?: number; lineMax?: number; minColWidth?: number }) {
+  const [cursor, setCursor] = useState<number | null>(null);
+  const active = cursor === null ? undefined : items[cursor];
+  const visible = Boolean(active);
+  useEffect(() => {
+    if (!visible) return;
+    const dismiss = (e: KeyboardEvent) => { if (e.key === 'Escape') setCursor(null); };
+    window.addEventListener('keydown', dismiss);
+    return () => window.removeEventListener('keydown', dismiss);
+  }, [visible]);
+  const axis = (v: number) => overview && v >= 10000 ? num(v / 10000) + '만' : short(v);
   const max = niceMax(Math.max(0, ...items.map((item) => item.bar ?? 0), ...(lineMax === undefined ? items.map((item) => item.line ?? 0) : [])));
   const lMax = lineMax === undefined ? max : niceMax(lineMax);
   const n = items.length || 1;
-  const pts = items.map((item, i) => item.line == null ? null : { x: (i + 0.5) / n * 100, y: Math.min(100, item.line / lMax * 92) });
+  const pts = items.map((item, i) => item.line == null ? null : { x: (i + 0.5) / n * 100, y: Math.min(100, item.line / lMax * (overview ? 100 : 92)) });
   const segments: string[][] = [];
   let current: string[] = [];
   pts.forEach((p) => { if (p) current.push(`${(p.x * n).toFixed(2)},${(100 - p.y).toFixed(2)}`); else if (current.length) { segments.push(current); current = []; } });
   if (current.length) segments.push(current);
-  return <div className="ab-chart-wrap">
+  const chart = <div className="ab-chart-wrap"
+    onPointerLeave={overview ? event => { if (event.pointerType === 'mouse') setCursor(null); } : undefined}
+    onBlur={overview ? () => setCursor(null) : undefined}
+    onKeyDown={overview ? event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      const right = event.key === 'ArrowRight';
+      event.preventDefault();
+      const wrap = event.currentTarget;
+      const bars = wrap.querySelectorAll<HTMLElement>('.ab-bars > span');
+      if (!bars.length) return;
+      const next = Math.max(0, Math.min(bars.length - 1, (cursor ?? (right ? -1 : bars.length)) + (right ? 1 : -1)));
+      setCursor(next);
+      const bar = bars[next].getBoundingClientRect();
+      const bounds = wrap.getBoundingClientRect();
+      // 첫 칸부터 축 너비만큼 이동하고 이후에는 선택한 막대를 화면 안에 유지한다.
+      wrap.scrollLeft += bar.left - bounds.left - Math.min(32, wrap.clientWidth / 4);
+    } : undefined} role="region" aria-label="차트 · 좌우로 이동하거나 아래 수치 목록을 열어 보세요" tabIndex={0}>
     <div className="ab-chart" style={{ minWidth: minColWidth ? 52 + items.length * minColWidth : undefined }}>
-      <div className="ab-axis" style={{ height }} aria-hidden="true"><span style={{ top: 0 }}>{short(max)}</span><span style={{ top: '50%' }}>{short(max / 2)}</span><span style={{ top: '100%' }}>0</span></div>
+      <div className="ab-axis" style={{ height }} aria-hidden="true"><span style={{ top: 0 }}>{axis(max)}</span><span style={{ top: '50%' }}>{axis(max / 2)}</span><span style={{ top: '100%' }}>0</span></div>
       <div className="ab-plot" style={{ height }}>
         <i className="ab-grid" style={{ top: 0 }} /><i className="ab-grid" style={{ top: '50%' }} />
-        <div className="ab-bars">{items.map((item) => <span key={item.key} title={item.tip}><i style={{ height: `${item.bar == null ? 0 : Math.max(item.bar ? 1 : 0, item.bar / max * 100)}%`, maxWidth: maxBarWidth, background: barColor }} /></span>)}</div>
+        {overview && <><i className="ab-grid" style={{ top: '25%' }} /><i className="ab-grid" style={{ top: '75%' }} /></>}
+        <div className="ab-bars">{items.map((item, i) => <span key={item.key} title={overview ? undefined : item.tip}
+          className={overview && cursor === i ? 'is-current' : undefined}
+          onPointerEnter={overview ? () => setCursor(i) : undefined}
+          onPointerDown={overview ? event => { event.currentTarget.closest<HTMLElement>('.ab-chart-wrap')?.focus({ preventScroll: true }); setCursor(i); } : undefined}><i style={{ height: `${item.bar == null ? 0 : Math.max(item.bar ? 1 : 0, item.bar / max * 100)}%`, maxWidth: maxBarWidth, background: barColor }} /></span>)}</div>
         {segments.length > 0 && <svg className="ab-line" viewBox={`0 0 ${n * 100} 100`} preserveAspectRatio="none" aria-hidden="true">{segments.map((segment, index) => <polyline key={index} points={segment.join(' ')} fill="none" stroke={lineColor} strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />)}</svg>}
         {items.length <= 12 && pts.map((p, i) => p && <span key={items[i].key} className="ab-dot" style={{ left: `${p.x}%`, bottom: `${p.y}%`, borderColor: lineColor }} title={items[i].tip} />)}
       </div>
@@ -122,35 +167,66 @@ export function ComboChart({ items, height = 220, barColor = 'var(--ab-bar)', li
       <div className="ab-xlabels">{items.map((item) => <div key={item.key}>{item.label}</div>)}</div>
     </div>
   </div>;
+  return <>
+    {overview ? <div className="ab-trend-chart">
+      <p className="ab-scroll-hint">차트를 좌우로 밀어 다른 구간을 확인하세요.</p>
+      {chart}
+      {active && <div className="ab-tip" role="status">{active.tip}</div>}
+    </div> : chart}
+    <details className="ab-values"><summary>차트 수치 보기</summary>
+      <ul>{items.map(item => <li key={item.key}>{item.tip}</li>)}</ul>
+    </details></>;
 }
 
 // 요약 카드 안의 작은 선 그래프. 값이 없는 칸은 건너뛴다.
-export function Sparkline({ values, height = 36 }: { values: Array<number | null>; height?: number }) {
+export function Sparkline({ overview = false, values, height = 36 }: { overview?: boolean; values: Array<number | null>; height?: number }) {
+  const id = useId();
   const known = values.map((v, i) => [i, v] as const).filter((p): p is readonly [number, number] => p[1] !== null);
-  if (known.length < 2) return null;
-  const max = Math.max(...known.map((p) => p[1])) || 1;
-  const n = Math.max(1, values.length - 1);
-  const pts = known.map(([i, v]) => `${(i / n * 100).toFixed(2)},${(100 - v / max * 88).toFixed(2)}`);
-  const lastPt = pts[pts.length - 1].split(',');
+  if (!known.length) return null;
+  const max = Math.max(1, ...known.map(([, value]) => value));
+  const n = Math.max(1, overview ? known[known.length - 1][0] : values.length - 1);
+  const segments: string[][] = [];
+  known.forEach(([i, value], j) => {
+    if (!j || known[j - 1][0] !== i - 1) segments.push([]);
+    segments[segments.length - 1].push(`${i / n * 100},${100 - value / max * 88}`);
+  });
+  if (overview) {
+    if (!segments.some(points => points.length > 1)) return null;
+    const last = known[known.length - 1][1];
+    return <svg className="ab-spark" viewBox="-4 -4 108 108" preserveAspectRatio="none" style={{ height }} aria-hidden="true">
+      <defs><linearGradient id={id} x2="0" y2="1">
+        <stop stopColor="currentColor" stopOpacity=".25" /><stop offset="1" stopColor="currentColor" stopOpacity="0" />
+      </linearGradient></defs>
+      {segments.map((points, i) => <g key={i}>
+        <polygon points={`${points[0].split(',')[0]},100 ${points.join(' ')} ${points[points.length - 1].split(',')[0]},100`} fill={`url(#${id})`} />
+        <polyline points={points.join(' ')} fill="none" stroke="currentColor" strokeWidth={1.8} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+      </g>)}
+      <ellipse cx="100" cy={100 - last / max * 88} rx="3" ry="9" fill="currentColor" />
+    </svg>;
+  }
   return <svg className="ab-spark" viewBox="0 0 100 100" preserveAspectRatio="none" style={{ height }} aria-hidden="true">
-    <polygon points={`${pts[0].split(',')[0]},100 ${pts.join(' ')} ${lastPt[0]},100`} fill="var(--ab-bar-pale)" opacity="0.7" />
-    <polyline points={pts.join(' ')} fill="none" stroke="var(--ab-bar)" strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+    {segments.map((points, i) => <polyline key={i} points={(points.length === 1 ? [...points, ...points] : points).join(' ')}
+      fill="none" stroke="var(--ab-bar)" strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />)}
   </svg>;
 }
 
 // 100% 누적 막대: 전체 중 각 항목의 몫을 한 줄로 보여 준다.
 const SHARE_COLORS = ['#2563EB', '#5B8DEF', '#8FB1F2', '#BCD0F7', '#DBE7FB'];
-export function ShareBar({ items, other }: { items: Array<{ key: string; label: string; value: number; href?: string }>; other: number }) {
+export function ShareBar({ items, other, overview = false }: { overview?: boolean; items: Array<{ key: string; label: string; value: number; href?: string }>; other: number }) {
   const total = items.reduce((sum, item) => sum + item.value, 0) + other;
   if (!total) return null;
+  const color = (i: number) => {
+    const fallback = SHARE_COLORS[i % SHARE_COLORS.length];
+    return overview ? `var(--ab-share-${i}, ${fallback})` : fallback;
+  };
   const pct = (v: number) => Math.round(v / total * 1000) / 10;
   return <div className="ab-share">
     <div className="ab-share-bar" role="img" aria-label={items.map((item) => `${item.label} ${pct(item.value)}%`).join(', ')}>
-      {items.map((item, i) => <span key={item.key} style={{ width: `${item.value / total * 100}%`, background: SHARE_COLORS[i % SHARE_COLORS.length] }} title={`${item.label} ${pct(item.value)}%`} />)}
+      {items.map((item, i) => <span key={item.key} style={{ width: `${item.value / total * 100}%`, background: color(i) }} title={`${item.label} ${pct(item.value)}%`} />)}
       {other > 0 && <span style={{ width: `${other / total * 100}%`, background: 'var(--ab-seg)' }} title={`기타 ${pct(other)}%`} />}
     </div>
     <ul className="ab-share-legend">
-      {items.map((item, i) => <li key={item.key}><i style={{ background: SHARE_COLORS[i % SHARE_COLORS.length] }} />{item.label}<b>{pct(item.value)}%</b></li>)}
+      {items.map((item, i) => <li key={item.key}><i style={{ background: color(i) }} />{item.label}<b>{pct(item.value)}%</b></li>)}
       {other > 0 && <li><i style={{ background: 'var(--ab-seg)' }} />기타<b>{pct(other)}%</b></li>}
     </ul>
   </div>;
