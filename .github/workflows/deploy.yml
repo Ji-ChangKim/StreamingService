@@ -51,8 +51,16 @@ jobs:
       - name: Install backend dependencies
         run: npm ci --prefix backend
 
-      - name: Build frontend
-        run: npm run build --prefix frontend
+      - name: Build frontend from a clean output directory
+        run: |
+          test ! -e frontend/dist
+          npm run build --prefix frontend
+          for shell in index dev portal; do
+            test -s "frontend/dist/$shell.html"
+          done
+
+      - name: Check analytics, calendar, and portal regressions
+        run: node --test backend/tests/analyticsBoard.test.cjs frontend/tests/calendarPerformance.test.cjs backend/tests/portal.test.cjs backend/tests/trackedChannels.test.cjs backend/tests/edgeCache.test.cjs backend/tests/gameGuide.test.cjs
 
       - name: Check backend types
         working-directory: backend
@@ -90,7 +98,7 @@ jobs:
           echo '### Cloudflare release validation passed' >> "$GITHUB_STEP_SUMMARY"
           echo 'Worker bundle, frontend build, local tests and release artifact completed.' >> "$GITHUB_STEP_SUMMARY"
           echo 'This job did not deploy, run migrations or write to the production database.' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Production deployment requires a manual run with deploy_production enabled and CLOUDFLARE_API_TOKEN configured.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Pushes to main deploy automatically after validation passes; workflow_dispatch with deploy_production enabled is also supported.' >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
     name: Deploy production release
@@ -146,5 +154,5 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npm run deploy:live
 
-      - name: Check public static file
+      - name: Verify public robots, profiles and events
         run: node backend/scripts/verify_deployed_site.cjs
