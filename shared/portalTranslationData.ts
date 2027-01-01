@@ -1239,6 +1239,10 @@ X(트위터) 타깃 검색어 & 해시태그|||X（旧Twitter）の検索語と�
 활동명, 공식 그룹, 종족, 해시태그로 찾아보세요|||活動名、公式グループ、種族、ハッシュタグで検索|||Search by name, group, species or hashtag
 검색어 지우기|||検索語を消去|||Clear search
 {0} 플랫폼 필터|||{0}の配信サービス絞り込み|||{0} platform filter
+활동명, 그룹, 종족으로 검색|||活動名、グループ、種族で検索|||Name, group or species
+상세 필터|||詳細条件|||Filters
+데뷔 임박순|||デビューが近い順|||Upcoming
+버튜버|||VTuber|||VTubers
 상세 탐색 조건|||詳細な絞り込み|||More filters
 정렬 기준|||並べ替え|||Sort by
 데뷔 임박순 (신인 우선)|||デビューが近い順（新人優先）|||Upcoming debuts first

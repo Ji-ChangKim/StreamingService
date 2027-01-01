@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo, lazy, Suspense } from 'react';
-import { Search, X, RotateCcw } from 'lucide-react';
+import { Search, X, RotateCcw, Heart, SlidersHorizontal, ChevronDown } from 'lucide-react';
 import { PORTAL_PLATFORMS, type PortalProfile } from '../../../shared/portal';
 import type { ProfileDetailResponse } from '../../../shared/profileDetails';
 import { portalSchedule } from './PortalUi';
@@ -14,6 +14,7 @@ const EmbeddedChannelBoard = lazy(() => import('../components/analytics/board/Ch
 import { WikiCreatorCardContent } from './WikiCardVariants';
 import './wikiContent.css';
 import './wikiCardVariants.css';
+import './creatorDirectory.css';
 
 // 상세 본문 메뉴는 추천 영상과 방송·활동 기록으로 구성한다.
 type Tab = 'intro' | 'record';
@@ -44,7 +45,7 @@ function PlatformFilterContent({ id, label }: { id: string; label: string }) {
 }
 
 // 버튜버 목록 카드는 시안 2(Full-Bleed 200px 대형 비주얼 커버형)로 단일 적용한다.
-export function WikiCreatorCard(props: { profile: PortalProfile; open: (slug: string) => void; favorites: string[]; toggle: (slug: string) => boolean; now: number; index?: number }) {
+export function WikiCreatorCard(props: { directory?: boolean; profile: PortalProfile; open: (slug: string) => void; favorites: string[]; toggle: (slug: string) => boolean; now: number; index?: number }) {
   return <WikiCreatorCardContent {...props} />;
 }
 
@@ -182,6 +183,7 @@ export function WikiDirectoryContent({ profiles, open, favorites, toggle, now, f
   const tags = [...new Set(profiles.flatMap(profile => profile.tags))].sort();
   const languages = [...new Set(profiles.flatMap(profile => profile.languages))].sort();
   const [visible, setVisible] = useState(12);
+  const [expanded, setExpanded] = useState(false);
   useEffect(() => setVisible(12), [country, tag, language, onlyFavorites, sortOrder]);
 
   // 현재 컨텍스트(국가, 관심 버튜버 조건) 내에서 실제 등록된 버튜버가 1명 이상 있는 플랫폼 추출
@@ -222,6 +224,7 @@ export function WikiDirectoryContent({ profiles, open, favorites, toggle, now, f
 
   const resetFilters = () => {
     setQuery('');
+    if (!favoritesOnly) setOnlyFavorites(false);
     setPlatform('ALL');
     setCountry('ALL');
     setTag('');
@@ -229,7 +232,42 @@ export function WikiDirectoryContent({ profiles, open, favorites, toggle, now, f
     setSortOrder('UPCOMING');
   };
 
-  return (
+  const countryField = (
+    <label className={favoritesOnly ? undefined : 'db-country'}>
+      {favoritesOnly && t('활동 국가')}
+      <select aria-label={t('활동 국가')} value={country} onChange={event => setCountry(event.target.value)}>
+        <option value="ALL">{t('전체 국가')}</option>
+        <option value="KR">{t('한국')}</option>
+        <option value="JP">{t('일본')}</option>
+        <option value="US">{t('미국')}</option>
+      </select>
+      {!favoritesOnly && <ChevronDown size={16} aria-hidden />}
+    </label>
+  );
+  const extraFields = (
+    <div>
+      {favoritesOnly && countryField}
+      <label>
+        {t('주요 콘텐츠')}
+        <select value={tag} onChange={event => setTag(event.target.value)}>
+          <option value="">{t('전체 콘텐츠')}</option>
+          {tags.map(tOption => (
+            <option key={tOption}>{tOption}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        {t('방송 언어')}
+        <select value={language} onChange={event => setLanguage(event.target.value)}>
+          <option value="">{t('전체 방송 언어')}</option>
+          {languages.map(lOption => (
+            <option key={lOption}>{lOption}</option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+  const content = (
     <>
       <section className="directory-intro">
         <h1>{t('버튜버 DB')}</h1>
@@ -237,7 +275,7 @@ export function WikiDirectoryContent({ profiles, open, favorites, toggle, now, f
         {/* 검색창 & 지우기 버튼 */}
         <div className="directory-search-wrapper">
           <div className="directory-search">
-            <Search size={15} style={{ color: '#94a3b8', flexShrink: 0 }} />
+            <Search size={15} style={{ color: favoritesOnly ? '#94a3b8' : undefined, flexShrink: 0 }} />
             <input
               aria-label={t('버튜버 검색')}
               value={query}
@@ -245,7 +283,7 @@ export function WikiDirectoryContent({ profiles, open, favorites, toggle, now, f
                 setQuery(event.target.value);
                 setVisible(12);
               }}
-              placeholder={t('활동명, 공식 그룹, 종족, 해시태그로 찾아보세요')}
+              placeholder={t(favoritesOnly ? '활동명, 공식 그룹, 종족, 해시태그로 찾아보세요' : '활동명, 그룹, 종족으로 검색')}
             />
             {query && (
               <button
@@ -284,46 +322,30 @@ export function WikiDirectoryContent({ profiles, open, favorites, toggle, now, f
           aria-pressed={favoritesOnly || onlyFavorites}
           onClick={() => (favoritesOnly ? open('') : setOnlyFavorites(!onlyFavorites))}
         >
+          {!favoritesOnly && <Heart size={18} aria-hidden />}
           {t('관심 버튜버')}
         </button>
+        {!favoritesOnly && countryField}
+        {!favoritesOnly && (
+          <button type="button" className="db-filters" aria-controls="db-filters" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+            {tag || language ? <span>{Number(!!tag) + Number(!!language)}</span> : <SlidersHorizontal size={18} aria-hidden />}
+            {t('상세 필터')}
+          </button>
+        )}
       </div>
 
-      <details className="wiki-browse-options">
-        <summary>{t('상세 탐색 조건')}</summary>
-        <div>
-          <label>
-            {t('활동 국가')}
-            <select value={country} onChange={event => setCountry(event.target.value)}>
-              <option value="ALL">{t('전체 국가')}</option>
-              <option value="KR">{t('한국')}</option>
-              <option value="JP">{t('일본')}</option>
-              <option value="US">{t('미국')}</option>
-            </select>
-          </label>
-          <label>
-            {t('주요 콘텐츠')}
-            <select value={tag} onChange={event => setTag(event.target.value)}>
-              <option value="">{t('전체 콘텐츠')}</option>
-              {tags.map(tOption => (
-                <option key={tOption}>{tOption}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {t('방송 언어')}
-            <select value={language} onChange={event => setLanguage(event.target.value)}>
-              <option value="">{t('전체 방송 언어')}</option>
-              {languages.map(lOption => (
-                <option key={lOption}>{lOption}</option>
-              ))}
-            </select>
-          </label>
-        </div>
-      </details>
+      {favoritesOnly ? (
+        <details className="wiki-browse-options">
+          <summary>{t('상세 탐색 조건')}</summary>
+          {extraFields}
+        </details>
+      ) : (
+        <div id="db-filters" className="wiki-browse-options" hidden={!expanded}>{extraFields}</div>
+      )}
 
       <div className="results-row">
-        <span className="directory-count-text">
-          {t(favoritesOnly || onlyFavorites ? '저장한 버튜버' : query ? '검색 결과' : '전체 버튜버')}{' '}
+        <span className="directory-count-text" role="status">
+          {t(favoritesOnly || onlyFavorites ? '저장한 버튜버' : query ? '검색 결과' : '버튜버')}{' '}
           <strong>{sortedMatches.length.toLocaleString()}{t('명')}</strong>
         </span>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -333,10 +355,11 @@ export function WikiDirectoryContent({ profiles, open, favorites, toggle, now, f
             onChange={e => setSortOrder(e.target.value as SortOrder)}
             aria-label={t('정렬 기준')}
           >
-            <option value="UPCOMING">{t('데뷔 임박순 (신인 우선)')}</option>
+            <option value="UPCOMING">{t(favoritesOnly ? '데뷔 임박순 (신인 우선)' : '데뷔 임박순')}</option>
             <option value="RECENT">{t('최근 데뷔순')}</option>
             <option value="NAME">{t('이름 가나다순')}</option>
           </select>
+          {!favoritesOnly && <ChevronDown size={16} aria-hidden />}
         </div>
       </div>
 
@@ -345,6 +368,7 @@ export function WikiDirectoryContent({ profiles, open, favorites, toggle, now, f
           {sortedMatches.slice(0, visible).map((profile, index) => (
             <WikiCreatorCard
               key={profile.slug}
+              directory={!favoritesOnly}
               profile={profile}
               open={open}
               favorites={favorites}
@@ -374,6 +398,7 @@ export function WikiDirectoryContent({ profiles, open, favorites, toggle, now, f
                 {profiles.slice(0, 4).map((profile, index) => (
                   <WikiCreatorCard
                     key={profile.slug}
+                    directory
                     profile={profile}
                     open={open}
                     favorites={favorites}
@@ -395,4 +420,5 @@ export function WikiDirectoryContent({ profiles, open, favorites, toggle, now, f
       )}
     </>
   );
+  return favoritesOnly ? content : <div className="creator-directory">{content}</div>;
 }

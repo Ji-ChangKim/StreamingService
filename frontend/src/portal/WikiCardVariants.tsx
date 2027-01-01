@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { warmCreator } from './portalPrefetch';
 import { HeartIcon, ArrowUpRightIcon, CalendarDaysIcon, CalendarPlusIcon } from '@animateicons/react/lucide';
 import { sizedImageUrl } from './imageDelivery';
-import { Sparkles, Clock } from 'lucide-react';
+import { Sparkles, Clock, CalendarDays, ArrowRight } from 'lucide-react';
 import { PORTAL_PLATFORMS, type PortalProfile } from '../../../shared/portal';
 import { portalSchedule, downloadPortalSchedule } from './PortalUi';
 import { t, getPortalLanguage } from './portalLocale';
@@ -210,12 +210,14 @@ export function WikiCreatorCardSchedule({
      3. 카드 전체를 원클릭으로 선택(상세 페이지 진입) 가능하도록 지원
    ========================================================================== */
 export function WikiCreatorCardContent({
+  directory = false,
   profile,
   open,
   favorites,
   toggle,
   index = 99,
 }: {
+  directory?: boolean;
   profile: PortalProfile;
   open: (slug: string) => void;
   favorites: string[];
@@ -246,6 +248,7 @@ export function WikiCreatorCardContent({
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           open(profile.slug);
@@ -300,10 +303,13 @@ export function WikiCreatorCardContent({
 
         {/* 하단: 데뷔 일시 & 상세 보기 */}
         <div className="profile-footer-row">
-          <span className="profile-date-tag">{dateLabel(profile)}</span>
+          <span className="profile-date-tag">
+            {directory && <CalendarDays size={16} aria-hidden />}
+            {directory ? <span>{dateLabel(profile).replace('일 (', '일(')}</span> : dateLabel(profile)}
+          </span>
           <span className="profile-view-link">
             <span>{t('상세 보기')}</span>
-            <ArrowUpRightIcon size={14} />
+            {directory ? <ArrowRight size={16} aria-hidden /> : <ArrowUpRightIcon size={14} />}
           </span>
         </div>
       </div>

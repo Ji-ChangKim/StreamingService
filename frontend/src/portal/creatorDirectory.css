@@ -1,0 +1,219 @@
+/* /creators only. The profile and saved list share the wiki shell. */
+.creator-directory {
+  container: directory / inline-size;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  font-family: 'IBM Plex Sans KR', 'Inter', system-ui, sans-serif;
+  color: #152039;
+  letter-spacing: -.035em;
+  padding-top: 16px;
+}
+.creator-directory p { text-wrap: pretty; }
+.wiki-design .creator-directory .directory-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  text-align: left;
+}
+.wiki-design .creator-directory .directory-intro h1 {
+  margin: 0;
+  font-family: 'IBM Plex Sans KR', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -.055em;
+}
+.creator-directory .directory-search-wrapper { width: min(470px, 60%); margin: 0; }
+.wiki-design .creator-directory .directory-search {
+  height: 54px;
+  gap: 12px;
+  margin: 0;
+  padding: 0 18px;
+  border: 1.5px solid #99afd9;
+  border-radius: 14px;
+  box-shadow: 0 3px 9px #17356709;
+}
+.creator-directory .directory-search > svg { width: 22px; height: 22px; color: #225ee5; }
+.wiki-design .creator-directory .directory-search input { font-size: 16px; font-weight: 500; }
+.creator-directory .directory-search input::placeholder { color: #56657c; }
+.creator-directory :is(button, select, article):focus-visible,
+.creator-directory .directory-search:focus-within { outline: 3px solid #2864dc; outline-offset: 2px; }
+
+.wiki-design .creator-directory .directory-toolbar {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 8px;
+  padding: 24px 0 20px;
+  border: 0;
+  border-bottom: 1px solid #d6dfea;
+}
+.wiki-design .creator-directory .directory-toolbar :is(button, .db-country) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid #d4ddea;
+  border-radius: 11px;
+  background: white;
+  padding: 0 16px;
+  color: #33425b;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.wiki-design .creator-directory .platform-filters button.platform-filter-btn { width: 100px; }
+.wiki-design .creator-directory .platform-filters button.platform-btn-ALL { width: 76px; }
+.creator-directory .platform-filter-logo { width: 60px; height: 20px; max-height: 20px; max-width: 100%; }
+.creator-directory .platform-filter-logo.is-youtube { width: 68px; height: 24px; max-height: 24px; }
+.wiki-design .creator-directory .directory-toolbar button:is([aria-pressed=true], [aria-expanded=true], :hover),
+.wiki-design .creator-directory .directory-toolbar .db-country:hover {
+  background: #edf3ff;
+  color: #154fcf;
+  border-color: #5084ef;
+  box-shadow: inset 0 0 0 1px #5084ef;
+}
+.wiki-design .creator-directory .directory-toolbar button.platform-btn-ALL[aria-pressed=true] {
+  background: #245feb;
+  color: white;
+  border-color: #245feb;
+  box-shadow: 0 3px 7px #225ee525;
+}
+.creator-directory .db-filters span { color: #154fcf; font-weight: 800; }
+.wiki-design .creator-directory .directory-toolbar .db-country { padding: 0; }
+.creator-directory :is(.db-country,.results-row > div) { position: relative; }
+.creator-directory :is(.db-country,.results-row > div) > svg { position: absolute; right: 10px; pointer-events: none; }
+.creator-directory .db-country select,
+.wiki-design .creator-directory .wiki-sort-select {
+  border: none;
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  appearance: none;
+  background: none;
+  padding: 0 30px 0 12px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  field-sizing: content;
+}
+.wiki-design .creator-directory .wiki-browse-options { font-size: 14px; color: #33425b; margin: 0; }
+.creator-directory .wiki-browse-options select { min-width: 0; }
+.wiki-design .creator-directory .results-row { min-height: 75px; margin: 0; gap: 6px; font-size: 15px; font-weight: 650; }
+.wiki-design .creator-directory .results-row .directory-count-text { display: block; color: #152039; font-size: 18px; font-weight: 750; }
+.creator-directory .directory-count-text strong { color: #205ae0; font-size: inherit; }
+.wiki-design .creator-directory .wiki-sort-select { padding: 0 22px 0 0; }
+.creator-directory .results-row > div > svg { right: 0; }
+.creator-directory .results-row > div { max-width: 52%; min-width: 0; }
+
+.wiki-design .creator-directory .creator-grid { gap: 20px; }
+.creator-directory .creator-card-focus-profile {
+  min-width: 0;
+  border: 1px solid #dde5f0;
+  border-radius: 18px;
+  box-shadow: 0 3px 12px #18294808;
+  container-type: inline-size;
+}
+.creator-directory .profile-hero-cover { height: 204px; flex: none; }
+.creator-directory .profile-cover-top :is(.profile-agency-badge,.profile-debut-badge) {
+  background: #101b32df;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 6px 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.creator-directory .profile-cover-top { gap: 6px; }
+.creator-directory .profile-hero-cover .card-fav-btn { width: 38px; height: 38px; border-radius: 50%; flex: none; }
+.creator-directory .profile-card-body .profile-hero-name {
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.34;
+  letter-spacing: -.04em;
+  margin: 0;
+  white-space: normal;
+}
+.creator-directory .profile-card-body .profile-bio-text {
+  font-size: 14px;
+  color: #526177;
+  font-weight: 500;
+  letter-spacing: -.025em;
+  line-height: 1.5;
+  min-height: 0;
+  margin: 5px 0 14px;
+  -webkit-line-clamp: 3;
+}
+.creator-directory .profile-chip { max-width: 100%; }
+.creator-directory .profile-card-body .profile-footer-row {
+  gap: 6px;
+  padding-top: 12px;
+  border-color: #e3eaf3;
+}
+.creator-directory .profile-card-body :is(.profile-date-tag,.profile-view-link) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.3;
+  letter-spacing: -.03em;
+  font-size: 14px;
+  font-weight: 600;
+  color: #34445c;
+  font-variant-numeric: tabular-nums;
+}
+.creator-directory .profile-date-tag svg { color: #677890; flex: none; }
+.creator-directory .profile-card-body .profile-view-link {
+  background: #edf3ff;
+  color: #154fcf;
+  border: 0;
+  border-radius: 10px;
+  padding: 0 11px;
+  white-space: nowrap;
+  justify-content: center;
+  font-weight: 700;
+  min-height: 44px;
+  flex: none;
+}
+.creator-directory .creator-card-focus-profile:is(:hover,:focus-visible) .profile-view-link { background: #245feb; color: white; }
+
+@container (max-width: 850px) {
+  .creator-directory { padding-top: 4px; }
+}
+@container directory (max-width: 850px) {
+  .wiki-design .creator-directory .directory-intro { display: grid; grid-template-columns: 100%; gap: 14px; }
+  .wiki-design .creator-directory .directory-intro h1 { font-size: 25px; }
+  .creator-directory .directory-search-wrapper { width: 100%; max-width: none; }
+  .wiki-design .creator-directory .directory-search { height: 50px; max-width: none; padding: 0 14px; gap: 10px; }
+  .wiki-design .creator-directory .directory-toolbar { grid-template-columns: 1.3fr .87fr 1.13fr; padding: 14px 0; gap: 9px 6px; }
+  .creator-directory .directory-toolbar .platform-filters { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 6px; }
+  .wiki-design .creator-directory .directory-toolbar :is(button.platform-filter-btn,button,.db-country) { width: 100%; padding: 0 4px; gap: 5px; font-size: 14px; white-space: normal; }
+  .creator-directory .platform-filter-logo { max-width: 90%; }
+  .creator-directory .db-country select { padding: 0 19px 0 3px; text-align: center; }
+  .creator-directory .db-country > svg { right: 5px; }
+  .wiki-design .creator-directory .results-row { min-height: 60px; font-size: 14px; }
+  .wiki-design .creator-directory .results-row .directory-count-text { font-size: 16px; }
+  .wiki-design .creator-directory .creator-grid { gap: 12px; }
+  .creator-directory .profile-hero-cover { height: clamp(135px,44vw,190px); }
+}
+@container directory (max-width: 330px) {
+  .wiki-design .creator-directory .directory-toolbar :is(button.platform-filter-btn,button,.db-country) { font-size: 12px; gap: 3px; }
+  .creator-directory .db-country select { padding: 0 17px 0 2px; }
+  .creator-directory .db-country > svg { right: 4px; }
+  .wiki-design .creator-directory .creator-grid { gap: 8px; }
+}
+@container (max-width: 260px) {
+  .creator-directory .profile-card-body { padding: 12px; }
+  .creator-directory .profile-card-body .profile-hero-name { font-size: 18px; }
+  .creator-directory .profile-card-body .profile-bio-text { font-size: 13px; margin: 3px 0 10px; }
+  .creator-directory .profile-card-body .profile-footer-row { flex-direction: column; align-items: stretch; gap: 11px; padding-top: 10px; }
+  .creator-directory .profile-card-body .profile-date-tag { font-size: 13px; gap: 4px; }
+  .creator-directory .profile-cover-top :is(.profile-agency-badge,.profile-debut-badge) { padding: 5px 7px; font-size: 11px; }
+  .creator-directory .profile-hero-cover .card-fav-btn { width: 34px; height: 34px; }
+}
+@container (max-width: 150px) {
+  .creator-directory .profile-card-body { padding: 10px; }
+  .creator-directory .profile-card-body .profile-date-tag { font-size: 12px; gap: 3px; }
+  .creator-directory .profile-date-tag svg { width: 13px; }
+}
