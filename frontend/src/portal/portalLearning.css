@@ -87,7 +87,7 @@
 .vd-guide-index-badge {
   display: inline-flex;
   align-items: center;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   color: #2563eb;
   background: #eff6ff;
@@ -108,7 +108,7 @@
 }
 
 .vd-guide-index-arrow {
-  color: #64748b;
+  color: #94a3b8;
   flex-shrink: 0;
   transition: transform 0.2s ease, color 0.2s ease;
 }
@@ -149,7 +149,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
   letter-spacing: -0.01em;
   color: #2563eb;
@@ -235,7 +235,7 @@
 
 .vd-search-field-label {
   display: block;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   color: #64748b;
   margin-bottom: 8px;
@@ -251,7 +251,7 @@
 .vd-search-tag-chip {
   display: inline-flex;
   align-items: center;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   color: #1e40af;
   background: #eff6ff;
@@ -306,7 +306,7 @@
 }
 
 .vd-branch-pill {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   color: #475569;
   background: #e2e8f0;
@@ -365,7 +365,7 @@
   border-radius: 50%;
   background: #e2e8f0;
   color: #475569;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
   flex-shrink: 0;
   margin-top: 8px;
@@ -541,9 +541,12 @@
 }
 
 /* 홈 하단 카드: 가운데 정렬된 사진·이름과 소개·일정의 정렬을 맞추고 남는 공간은 소개와 일정 사이에 모은다. */
-.vd .vd-section .vd-creator-card .vd-card-description{text-align:center;padding-inline:4px;word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty;color:#64748b}
+.vd .vd-section .vd-creator-card .vd-card-description{text-align:center;padding-inline:4px;overflow-wrap:break-word;text-wrap:pretty;color:#64748b}
 .vd .vd-section .vd-creator-card .vd-tags{justify-content:center}
 .vd .vd-section .vd-creator-card .vd-tags>span{color:#4f6688}
 .vd .vd-section .vd-creator-card .vd-card-schedule{text-align:center}
 .vd .vd-section .vd-creator-card .vd-platform,.vd-weekly-item .vd-platform{color:#64748b}
-.vd-weekly-board,.vd-learning-grid{word-break:keep-all;overflow-wrap:break-word}
+.vd-weekly-board{overflow-wrap:break-word}
+/* 띄어쓰기가 없는 일본어까지 묶으면 문장이 칸 밖으로 나가므로 한국어 화면에만 적용한다. */
+.vd-weekly-board:lang(ko),.vd .vd-section .vd-creator-card .vd-card-description:lang(ko){word-break:keep-all}
+.vd-weekly-time{text-align:right;text-wrap:balance}

@@ -80,7 +80,7 @@
 .vd-ins-gstats b{display:flex;align-items:center;gap:8px;font-size:18px;color:#0F172A;margin-top:8px}
 .vd-ins-gstats .vd-ins-delta{margin-top:0}
 .vd-ins-subnote{font-weight:500;color:#64748b}
-.vd-tab-note{font-size:12px;font-weight:600;margin-left:8px;background:#F1F5F9;color:#64748b;padding:8px 8px;border-radius:999px}
+.vd-tab-note{font-size:12px;font-weight:600;margin-left:8px;background:#F1F5F9;color:#5b6b82;padding:8px 8px;border-radius:999px}
 .wiki-tabs button:disabled{color:#CBD5E1;cursor:default}
 .vd-after{display:flex;gap:16px;align-items:flex-start;margin:0;background:#fff;border:1px dashed #C7D2FE;border-radius:14px;padding:16px 16px;font-size:13px;line-height:1.7;color:#475569;word-break:keep-all}
 .vd-after b{color:#0F172A}
@@ -155,8 +155,8 @@
 @container (max-width:760px){
   .vd-story p{font-size:15px}
   .vd-pat-wk{grid-template-columns:1fr}
-  .vd-cal{grid-template-columns:40px repeat(7,minmax(0,1fr));gap:8px 6px}.vd-cal .c{height:28px;font-size:12px;border-radius:7px}.vd-cal .wl{font-size:12px}
-  .vd-cal .tag{font-size:12px;padding:8px 8px}.vd-cal .tag .lg{display:none}.vd-cal .tag .sm{display:inline}
+  .vd-cal{grid-template-columns:40px repeat(7,minmax(0,1fr));gap:8px 6px}.vd-cal .c{height:28px;font-size:12px;letter-spacing:-.03em;border-radius:7px}.vd-cal .wl{font-size:12px}
+  .vd-cal .tag{font-size:12px;padding:8px 4px}.vd-cal .tag .lg{display:none}.vd-cal .tag .sm{display:inline}
   .vd-rest{gap:8px}.vd-rest div{padding:8px 8px}.vd-rest b{font-size:14px}.vd-rest small{display:block;margin:0}
   .vd-vgrid{display:flex;flex-direction:column}.vd-vg.big .th{aspect-ratio:16/9;height:auto;min-height:0}
   .vd-vg.big .th>i{top:34%;width:44px;height:44px;font-size:14px}.vd-vg.big .cap{padding:24px 16px 16px}.vd-vg.big .cap b{font-size:15px}
@@ -172,3 +172,5 @@
 .wiki-design .wiki-main{grid-template-columns:minmax(0,1fr)}
 .vd-ins-game{color:inherit;text-decoration:underline;text-decoration-color:#CBD5E1;text-underline-offset:3px}.vd-ins-game:hover{color:#2563EB}
 .vd-story>small{font-size:12px;margin-right:8px}
+.vd-after:lang(ja){word-break:normal}
+.vd-after .vd-ins-eyebrow b{white-space:nowrap}

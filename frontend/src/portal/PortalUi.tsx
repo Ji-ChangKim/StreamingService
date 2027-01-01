@@ -63,7 +63,8 @@ export function portalSchedule(profile: PortalProfile, timezone = 'Asia/Seoul'):
 // 홈 하단 카드 전용 표기. 시간 미정도 확정 일정과 같은 날짜 모양으로 짧게 보여 준다(캘린더·상세의 portalSchedule은 그대로 둔다).
 export function portalCardSchedule(profile: PortalProfile, timezone = 'Asia/Seoul'): string {
   const day = profile.dateState === 'TIME_TBD' ? Date.parse(`${profile.debutDate}T00:00:00Z`) : NaN;
-  if (!Number.isFinite(day)) return portalSchedule(profile, timezone);
+  // 없는 날짜(예: 2월 30일)는 다른 날로 바꾸지 않고 기존 표기로 둔다.
+  if (!Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== profile.debutDate) return portalSchedule(profile, timezone);
   const date = dateTimeFormatter(getPortalLanguage(), { timeZone: 'UTC', month: 'long', day: 'numeric', weekday: 'short' }).format(new Date(day));
   // 보고 있는 시간대와 공지 시간대가 다를 때만 기준 시간대를 덧붙인다.
   return profile.timezone && profile.timezone !== timezone ? t('{0} · 시간 미정 ({1})', [date, profile.timezone]) : `${date} · ${t('시간 미정')}`;
@@ -103,7 +104,7 @@ export function CreatorCard({ profile, onNavigate, timezone, preview = false }: 
     </div>
     <p className="vd-card-description">{profileExcerpt(profile) || t("방송 채널에서 소개를 확인해 보세요.")}</p>
     {profile.tags.length > 0 && <div className="vd-tags">{profile.tags.slice(0, 3).map((tag) => <span key={tag}>{tag}</span>)}</div>}
-    <p className="vd-card-schedule">{portalCardSchedule(profile, timezone)}</p>
+    <p className="vd-card-schedule">{preview ? portalSchedule(profile, timezone) : portalCardSchedule(profile, timezone)}</p>
     {!preview && <PortalLink to={`/creator/${encodeURIComponent(profile.slug)}`} onNavigate={onNavigate} className="vd-card-link"><span>{t("소개 보기")}</span><ArrowUpRightIcon size={16} /></PortalLink>}
   </article>;
 }
