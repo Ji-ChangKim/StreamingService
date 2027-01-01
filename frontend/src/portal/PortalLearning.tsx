@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { PORTAL_GUIDES, currentDebutWeek, profileExcerpt } from '../../../shared/portalEditorial';
 import { PORTAL_PLATFORMS, type PortalProfile } from '../../../shared/portal';
-import { PortalHeading, PortalLink, portalSchedule, PortalAvatar, PlatformBadge } from './PortalUi';
+import { PortalHeading, PortalLink, portalCardSchedule, PortalAvatar, PlatformBadge } from './PortalUi';
 import { t, usePortalLocale } from './portalLocale';
 import { ArrowRightIcon } from '@animateicons/react/lucide';
 import { Calendar, BookOpen } from 'lucide-react';
@@ -37,7 +37,7 @@ export function PortalHomeLearning({ profiles, timezone, loading, error, onNavig
               <div className="vd-weekly-info">
                 <div className="vd-weekly-item-top">
                   <PlatformBadge platform={profile.platform} />
-                  <time className="vd-weekly-time">{portalSchedule(profile, timezone)}</time>
+                  <time className="vd-weekly-time">{portalCardSchedule(profile, timezone)}</time>
                 </div>
                 <PortalLink to={`/creator/${encodeURIComponent(profile.slug)}`} onNavigate={onNavigate} className="vd-weekly-name">
                   <h3>{profile.displayName}</h3>
