@@ -174,3 +174,8 @@
 .vd-story>small{font-size:12px;margin-right:8px}
 .vd-after:lang(ja){word-break:normal}
 .vd-after .vd-ins-eyebrow b{white-space:nowrap}
+/* 방송 기록 탭은 통계 화면과 부품을 함께 쓰므로 상세 안에서만 글자 크기와 대비를 보정한다. */
+.wiki-design .ab-seg button:not([aria-pressed='true']){color:#5b6b82}
+.wiki-design .ab-chip{font-size:12px}
+.wiki-design .ab-chip.off,.wiki-design .ab-chips small{font-size:12px;color:#5b6b82}
+.wiki-design .guestbook input::placeholder{color:#64748b;opacity:1}
