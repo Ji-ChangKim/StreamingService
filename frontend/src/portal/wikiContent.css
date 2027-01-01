@@ -81,6 +81,9 @@ dialog.wiki-contribution-dialog{--ink:#222b40;--sub:#64748b;--line:#e9ecf4;--blu
   border-radius: 9px; background: #881b28; color: white; font-size: 14px; word-break: keep-all; overflow-wrap: break-word;
 }
 
+/* 목록을 받는 동안 카드가 놓일 높이를 미리 잡아 푸터가 올라왔다 내려가지 않게 한다. */
+.wiki-design .big-empty.is-loading{min-height:calc(100vh + 200px)}
+
 /* 한국어 안내문이 어절 중간에서 끊기지 않게 한다. */
 .wiki-design{word-break:keep-all;overflow-wrap:break-word}
 .wiki-design p{text-wrap:pretty}

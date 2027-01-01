@@ -31,7 +31,7 @@ export function WikiBody({ children }: { children: ReactNode }) { return <div cl
 
 // 조회 중·실패를 실제 빈 목록과 구분하고 장식 아이콘은 사용하지 않는다.
 export function WikiLoadState({ loading, error, refresh }: { loading: boolean; error: string; refresh: () => void }) {
-  return <div className="big-empty" role={error ? 'alert' : 'status'}><h2>{t(loading ? '이야기를 불러오는 중이에요.' : '자료를 불러오지 못했어요.')}</h2>{error && <><p>{t(error)}</p><button className="primary" onClick={refresh}>{t('다시 시도')}</button></>}</div>;
+  return <div className={`big-empty ${loading ? 'is-loading' : ''}`} role={error ? 'alert' : 'status'}><h2>{t(loading ? '이야기를 불러오는 중이에요.' : '자료를 불러오지 못했어요.')}</h2>{error && <><p>{t(error)}</p><button className="primary" onClick={refresh}>{t('다시 시도')}</button></>}</div>;
 }
 
 // 기존 목록 API와 즐겨찾기 전용 경로를 새 도감 카드에 연결한다.

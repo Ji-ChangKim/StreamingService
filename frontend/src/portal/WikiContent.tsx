@@ -26,18 +26,19 @@ function dateLabel(profile: PortalProfile): string { return profile.dateState ==
 function group(profile: PortalProfile): string { return profile.debutGroupId ? [profile.agency, profile.debutGroupName].filter(Boolean).join(' · ') : ''; }
 
 // 플랫폼 필터 바: 공식 가이드라인 준수 로고(밝은 배경용 원본) 렌더러
+// 로고가 늦게 떠도 버튼 너비가 바뀌어 줄이 밀리지 않도록 원본 비율을 미리 알린다.
 function PlatformFilterContent({ id, label }: { id: string; label: string }) {
   if (id === 'CHZZK') {
-    return <img className="platform-filter-logo is-chzzk" src="/icons/chzzk/chzzklogo_kor_black.png" alt="치지직" />;
+    return <img className="platform-filter-logo is-chzzk" width={1920} height={601} src="/icons/chzzk/chzzklogo_kor_black.png" alt="치지직" />;
   }
   if (id === 'SOOP') {
-    return <img className="platform-filter-logo is-soop" src="/icons/soop/soop_logo_blue.svg" alt="SOOP" />;
+    return <img className="platform-filter-logo is-soop" width={736} height={215} src="/icons/soop/soop_logo_blue.svg" alt="SOOP" />;
   }
   if (id === 'YOUTUBE') {
-    return <img className="platform-filter-logo is-youtube" src="/icons/logo_youtube.png" alt="YouTube" />;
+    return <img className="platform-filter-logo is-youtube" width={1705} height={573} src="/icons/logo_youtube.png" alt="YouTube" />;
   }
   if (id === 'TWITCH') {
-    return <img className="platform-filter-logo is-twitch" src="/icons/logo_twitch.png" alt="Twitch" />;
+    return <img className="platform-filter-logo is-twitch" width={1600} height={364} src="/icons/logo_twitch.png" alt="Twitch" />;
   }
   return <span>{t(label)}</span>;
 }
@@ -231,7 +232,7 @@ export function WikiDirectoryContent({ profiles, open, favorites, toggle, now, f
   return (
     <>
       <section className="directory-intro">
-        <h1>{t('버튜버 조회')}</h1>
+        <h1>{t('버튜버 DB')}</h1>
 
         {/* 검색창 & 지우기 버튼 */}
         <div className="directory-search-wrapper">
@@ -389,7 +390,7 @@ export function WikiDirectoryContent({ profiles, open, favorites, toggle, now, f
 
       {sortedMatches.length > visible && (
         <button className="load-more" onClick={() => setVisible(visible + 12)}>
-          {t('더 많은 이야기 만나기')}
+          {t('더 보기')}
         </button>
       )}
     </>
