@@ -1,11 +1,11 @@
 /* 버튜버 상세 위쪽(최종 후보 시안 ⑨·⑪). 한국어 어절 단위 줄바꿈. */
-.vd-hero{--ink:#0F172A;--sub:#475569;--muted:#94A3B8;--line:#E2E8F0;--soft:#F1F5F9;--blue:#2563EB;--new:#EEF4FF;
+.vd-hero{--ink:#0F172A;--sub:#475569;--muted:#64748b;--line:#E2E8F0;--soft:#F1F5F9;--blue:#2563EB;--new:#EEF4FF;
   background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px 24px 0;margin-bottom:24px;word-break:keep-all;overflow-wrap:break-word;color:var(--ink)}
 .vd-hero-top{display:flex;gap:24px;align-items:center}
 .vd-hero-avwrap{position:relative;flex:none}
 .vd-hero-av{width:104px;height:104px;border-radius:24px;object-fit:cover;display:block;background:var(--soft)}
 .vd-hero-avwrap.is-live .vd-hero-av{box-shadow:0 0 0 3px #fff,0 0 0 5px #EF4444}
-.vd-hero-avwrap b{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);background:#EF4444;color:#fff;font-size:10px;font-weight:800;letter-spacing:.06em;padding:8px 8px;border-radius:6px}
+.vd-hero-avwrap b{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);background:#EF4444;color:#fff;font-size:12px;font-weight:800;letter-spacing:.06em;padding:8px 8px;border-radius:6px}
 .vd-hero-id{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
 .vd-hero-name{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .vd-hero-name h1{margin:0 8px 0 0;font-size:30px;font-weight:800;letter-spacing:-.01em;line-height:1.25}
@@ -32,7 +32,7 @@
 .vd-status.pre{background:linear-gradient(135deg,#EEF4FF,#F5F3FF);border-color:#C7D2FE}
 .vd-status.pre .lbl{color:var(--blue)}.vd-status.pre .lbl i{background:var(--blue)}
 .vd-count{display:flex;gap:8px;margin:8px 0 16px}
-.vd-count div{flex:1;background:#fff;border-radius:10px;padding:8px 0;text-align:center;font-size:11px;color:var(--muted)}
+.vd-count div{flex:1;background:#fff;border-radius:10px;padding:8px 0;text-align:center;font-size:12px;color:var(--muted)}
 .vd-count b{display:block;font-size:22px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
 .vd-two{display:grid;grid-template-columns:1fr auto;gap:8px}
 

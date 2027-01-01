@@ -4,11 +4,11 @@
 /* 이번 주 데뷔 소식: 에디토리얼 위클리 보드 */
 .vd-weekly-board{background:#ffffff;border:1px solid #e2e8f0;border-radius:18px;padding:24px 24px;box-shadow:0 4px 20px -2px rgba(15,23,42,0.04);margin-bottom:24px}
 .vd-weekly-header{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;border-bottom:1px solid #f1f5f9;padding-bottom:16px;margin-bottom:24px}
-.vd-weekly-badge{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:#2563eb;background:#eff6ff;padding:8px 8px;border-radius:999px;margin-bottom:8px}
+.vd-weekly-badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#2563eb;background:#eff6ff;padding:8px 8px;border-radius:999px;margin-bottom:8px}
 .vd-weekly-title-wrap h2{font-size:20px;font-weight:800;color:#0f172a;margin:0 0 8px}
 .vd-weekly-dates{font-size:12px;color:#64748b;margin:0}
 .vd-weekly-platform-chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.vd-weekly-chip{display:inline-flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:999px;padding:8px 16px;font-size:11px;color:#334155}
+.vd-weekly-chip{display:inline-flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:999px;padding:8px 16px;font-size:12px;color:#334155}
 .vd-weekly-chip strong{color:#2563eb;font-weight:800;margin-left:8px}
 .vd-weekly-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .vd-weekly-item{display:flex;align-items:flex-start;gap:16px;background:#f8fafc;border:1px solid #f1f5f9;border-radius:14px;padding:16px;transition:all .18s ease}
@@ -16,11 +16,11 @@
 .vd-weekly-item .vd-avatar{width:56px;height:56px;border-radius:16px;flex-shrink:0}
 .vd-weekly-info{min-width:0;flex:1}
 .vd-weekly-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.vd-weekly-time{font-size:11px;font-weight:700;color:#2563eb;font-variant-numeric:tabular-nums}
+.vd-weekly-time{font-size:12px;font-weight:700;color:#2563eb;font-variant-numeric:tabular-nums}
 .vd-weekly-name h3{font-size:15px;font-weight:750;color:#0f172a;margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vd-weekly-name:hover h3{color:#2563eb}
-.vd-weekly-desc{font-size:11px;color:#64748b;line-height:1.6;margin:0;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-.vd-weekly-note{font-size:11px;color:#94a3b8;margin:16px 0 0;text-align:right}
+.vd-weekly-desc{font-size:12px;color:#64748b;line-height:1.6;margin:0;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.vd-weekly-note{font-size:12px;color:#64748b;margin:16px 0 0;text-align:right}
 .vd-weekly-empty{font-size:13px;color:#64748b;text-align:center;padding:24px 0;margin:0}
 
 /* 가이드 카드 */
@@ -87,7 +87,7 @@
 .vd-guide-index-badge {
   display: inline-flex;
   align-items: center;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   color: #2563eb;
   background: #eff6ff;
@@ -108,7 +108,7 @@
 }
 
 .vd-guide-index-arrow {
-  color: #94a3b8;
+  color: #64748b;
   flex-shrink: 0;
   transition: transform 0.2s ease, color 0.2s ease;
 }
@@ -149,7 +149,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: -0.01em;
   color: #2563eb;
@@ -235,7 +235,7 @@
 
 .vd-search-field-label {
   display: block;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: #64748b;
   margin-bottom: 8px;
@@ -251,7 +251,7 @@
 .vd-search-tag-chip {
   display: inline-flex;
   align-items: center;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: #1e40af;
   background: #eff6ff;
@@ -306,7 +306,7 @@
 }
 
 .vd-branch-pill {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   color: #475569;
   background: #e2e8f0;
@@ -365,7 +365,7 @@
   border-radius: 50%;
   background: #e2e8f0;
   color: #475569;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
   flex-shrink: 0;
   margin-top: 8px;
