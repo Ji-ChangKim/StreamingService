@@ -155,8 +155,8 @@
 @container (max-width:760px){
   .vd-story p{font-size:15px}
   .vd-pat-wk{grid-template-columns:1fr}
-  .vd-cal{grid-template-columns:40px repeat(7,minmax(0,1fr));gap:8px 6px}.vd-cal .c{height:28px;font-size:12px;letter-spacing:-.03em;border-radius:7px}.vd-cal .wl{font-size:12px}
-  .vd-cal .tag{font-size:12px;padding:8px 4px}.vd-cal .tag .lg{display:none}.vd-cal .tag .sm{display:inline}
+  .vd-cal{grid-template-columns:38px repeat(7,1fr);gap:8px}.vd-cal .c{height:28px;font-size:10px;border-radius:7px}.vd-cal .wl{font-size:11px}
+  .vd-cal .tag{font-size:10px;padding:8px 8px}.vd-cal .tag .lg{display:none}.vd-cal .tag .sm{display:inline}
   .vd-rest{gap:8px}.vd-rest div{padding:8px 8px}.vd-rest b{font-size:14px}.vd-rest small{display:block;margin:0}
   .vd-vgrid{display:flex;flex-direction:column}.vd-vg.big .th{aspect-ratio:16/9;height:auto;min-height:0}
   .vd-vg.big .th>i{top:34%;width:44px;height:44px;font-size:14px}.vd-vg.big .cap{padding:24px 16px 16px}.vd-vg.big .cap b{font-size:15px}
@@ -179,3 +179,9 @@
 .wiki-design .ab-chip{font-size:12px}
 .wiki-design .ab-chip.off,.wiki-design .ab-chips small{font-size:12px;color:#5b6b82}
 .wiki-design .guestbook input::placeholder{color:#64748b;opacity:1}
+/* 차트 시각·축·구역 이름까지 같은 기준(12px·4.5:1)으로 맞춘다. 통계 화면의 원래 값은 바꾸지 않는다. */
+.wiki-design .ab{--ab-sub:#5b6b82;--ab-mute:#5b6b82}
+.wiki-design .ab-heat-row,.wiki-design .ab-eyebrow,.wiki-design .ab-axis,.wiki-design .ab-col-label .ab-move{font-size:12px}
+/* 모바일 4주 달력: 상세 안에서만 글자를 12px로 키우고 배지와 숫자가 칸을 넘지 않게 한다. */
+@container (max-width:760px){.wiki-design .vd-cal{grid-template-columns:40px repeat(7,minmax(0,1fr));gap:8px 6px}.wiki-design .vd-cal .c{font-size:12px;letter-spacing:-.03em}.wiki-design .vd-cal .wl{font-size:12px}.wiki-design .vd-cal .tag{font-size:12px;padding:8px 4px}}
+@media(max-width:380px){.wiki-design .vd-cal{gap:8px 3px}}
