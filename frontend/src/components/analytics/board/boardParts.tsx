@@ -112,7 +112,7 @@ function niceMax(value: number): number {
 }
 const short = (n: number) => n >= 10000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k` : String(Math.round(n));
 
-export interface ComboItem { key: string; bar: number | null; line?: number | null; tip: string; label?: ReactNode }
+export interface ComboItem { highlight?: boolean; key: string; bar: number | null; line?: number | null; tip: string; label?: ReactNode }
 
 // 막대(양) + 선(개수) 그래프. 대시보드 표 대신 쓴다(정의서 7.1 공통).
 export function ComboChart({ overview = false, items, height = 220, barColor = 'var(--ab-bar)', lineColor = 'var(--ab-accent)', maxBarWidth = 44, lineMax, minColWidth }: { overview?: boolean; items: ComboItem[]; height?: number; barColor?: string; lineColor?: string; maxBarWidth?: number; lineMax?: number; minColWidth?: number }) {
@@ -158,6 +158,7 @@ export function ComboChart({ overview = false, items, height = 220, barColor = '
         {overview && <><i className="ab-grid" style={{ top: '25%' }} /><i className="ab-grid" style={{ top: '75%' }} /></>}
         <div className="ab-bars">{items.map((item, i) => <span key={item.key} title={overview ? undefined : item.tip}
           className={overview && cursor === i ? 'is-current' : undefined}
+          data-peak={item.highlight || undefined}
           onPointerEnter={overview ? () => setCursor(i) : undefined}
           onPointerDown={overview ? event => { event.currentTarget.closest<HTMLElement>('.ab-chart-wrap')?.focus({ preventScroll: true }); setCursor(i); } : undefined}><i style={{ height: `${item.bar == null ? 0 : Math.max(item.bar ? 1 : 0, item.bar / max * 100)}%`, maxWidth: maxBarWidth, background: barColor }} /></span>)}</div>
         {segments.length > 0 && <svg className="ab-line" viewBox={`0 0 ${n * 100} 100`} preserveAspectRatio="none" aria-hidden="true">{segments.map((segment, index) => <polyline key={index} points={segment.join(' ')} fill="none" stroke={lineColor} strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />)}</svg>}
