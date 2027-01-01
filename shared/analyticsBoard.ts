@@ -34,10 +34,14 @@ export interface AnalyticsBoard {
 
 export interface BoardTopChannel { channelKey: string; name: string; platform: 'CHZZK' | 'SOOP'; affiliation: string; avg: number; peak: number; hours: number }
 // 게임 페이지 신입 가이드(기획문서 42번). 치지직 정각 기록, 최근 4주(28일), 한국 시간.
-export interface GameGuideSlot { day: number; start: number; per: number; broadcasts: number; viewers: number; note: string } // day: 0=월
+// 방송당 시청자가 가장 많은 「여유」 게임. 통계 화면의 요약 문장과 카드가 같은 게임을 가리키도록 함께 쓴다.
+export function roomiestGame<T extends { competition: Competition; viewers: number; broadcasts: number }>(games: T[]): T | null {
+  return games.filter((g) => g.competition === '여유' && g.broadcasts >= 2).sort((a, b) => b.viewers / b.broadcasts - a.viewers / a.broadcasts)[0] || null;
+}
+export interface GameGuideSlot { day: number; start: number; per: number; broadcasts: number; viewers: number; note: string; newcomer?: { streams: number; viewers: number } | null } // day: 0=월, newcomer: 그 시간 신입 방송 수와 시청자 가운데 값(3회 미만이면 null)
 export interface GameGuide {
   heat: { viewers: number[][]; broadcasts: number[][]; per: Array<Array<number | null>> }; // [월..일][0..23], per는 방송 3개 미만이면 null
-  best: GameGuideSlot[]; // 덜 붐비는 3시간 구간 TOP 3
+  best: GameGuideSlot[]; // 방송이 평소 이하인 3시간 구간 중 방송 1개당 시청자가 많은 TOP 3
   busiest: { day: number; hour: number } | null; // 시청자가 가장 많은 칸
   usualPer: number | null; // 지금 요일·시간의 4주 평균 방송 1개당 시청자
   trend: Array<{ date: string; viewers: number | null; broadcasts: number | null }>;

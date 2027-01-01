@@ -58,14 +58,14 @@ export function boardInitialBody(board: AnalyticsBoard, platform: BoardPlatform)
 
 // 게임 페이지 첫 HTML(기획문서 42번): 화면과 같은 결론·덜 붐비는 시간·신입 기록·다른 게임·상위 채널.
 export const gamePageTitle = (name: string) => `${name} 방송 통계 · 언제 켜면 덜 붐빌까 | VDébut`;
-export const gamePageDescription = (name: string) => `${name} 방송의 요일·시간대별 시청자와 방송 수, 방송 1개당 시청자가 많은 시간, 신입 버튜버 기록을 최근 4주 치지직 방송 기록으로 보여 줘요.`;
+export const gamePageDescription = (name: string) => `${name} 방송의 요일·시간대별 시청자와 방송 수, 덜 붐비는 시간, 신입 버튜버 기록을 최근 4주 치지직 방송 기록으로 보여 줘요.`;
 export function gameInitialBody(board: AnalyticsGameBoard): string {
   const g = board.guide;
   const parts: string[] = [`<h1>${esc(board.name)} 방송 통계</h1>`];
   const lede = g ? gameLede(g) : null;
   parts.push(`<p>${esc(lede || gamePageDescription(board.name))}</p>`);
   if (board.now.broadcasts) parts.push(`<p>${esc(`지금 방송 ${won(board.now.broadcasts)}개에 ${won(board.now.viewers)}명이 보고 있어요.${board.now.perBroadcast ? ` 방송 1개당 시청자는 ${won(board.now.perBroadcast)}명이고, 같은 시간 평소와 비교한 경쟁은 ${board.now.competition}${board.now.competition === '여유' ? '예요' : '이에요'}.` : ''}`)}</p>`);
-  if (g?.best.length) parts.push(`<section><h2>덜 붐비는 시간 TOP ${g.best.length}</h2><ol>${g.best.map((b) => `<li>${esc(`${slotLabel(b.day, b.start)} — 방송 1개당 ${won(b.per)}명, 방송 ${b.broadcasts}개${b.note ? `. ${b.note}` : ''}`)}</li>`).join('')}</ol><p>방송 1개당 시청자는 그 시간 방송들의 가운데 값이에요. 큰 방송 하나가 숫자를 끌어올리지 않게 했고, 방송이 3개 미만인 시간은 빼고 계산해요.</p></section>`);
+  if (g?.best.length) parts.push(`<section><h2>덜 붐비는 시간 TOP ${g.best.length}</h2><ol>${g.best.map((b) => `<li>${esc(`${slotLabel(b.day, b.start)} — 방송 1개당 ${won(b.per)}명, 방송 ${b.broadcasts}개${b.newcomer ? `, 신입 방송 ${b.newcomer.streams}회는 보통 ${won(b.newcomer.viewers)}명` : ''}${b.note ? `. ${b.note}` : ''}`)}</li>`).join('')}</ol><p>방송 1개당 시청자는 그 시간 방송들의 가운데 값이에요. 큰 방송 하나가 숫자를 끌어올리지 않게 했고, 방송이 평소보다 많은 시간과 3개 미만인 시간은 빼고 골라요.</p></section>`);
   if (g?.newcomers) {
     const n = g.newcomers;
     parts.push(`<section><h2>신입 버튜버는 이 게임을 어떻게 하고 있나요</h2><p>${esc(`최근 30일 동안 데뷔 90일 이내 버튜버 ${n.people}명이 이 게임으로 ${n.streams}번 방송했어요.${n.avgViewers !== null ? ` 방송 시청자의 가운데 값은 ${won(n.avgViewers)}명이에요.` : ''}`)}</p><ul>${n.list.map((p) => `<li><a href="/creator/${encodeURIComponent(p.slug)}">${esc(p.name)}</a> — 이 게임 ${p.streams}회${p.avgViewers !== null ? `, 평균 ${won(p.avgViewers)}명` : ''}</li>`).join('')}</ul></section>`);

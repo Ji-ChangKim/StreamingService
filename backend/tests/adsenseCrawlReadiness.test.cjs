@@ -118,8 +118,8 @@ test('등록 소개 분량과 최근 30일 방송 수의 경계에서 검색 허
   assert.equal(isProfileIndexable(rich), true);
   const key = 'CHZZK:' + 'b'.repeat(32);
   for (const [chars, count, allowed] of [
-    [14, 99, false], [15, 4, false], [15, 5, true],
-    [49, 1, false], [50, 0, false], [50, 1, true],
+    [15, 99, false],
+    [49, 99, false], [50, 4, false], [50, 5, true],
     [99, 0, false], [100, 0, true],
   ]) {
     const sample = { ...mid, description: '미드! ' + '가'.repeat(chars), tags: ['태그'] };

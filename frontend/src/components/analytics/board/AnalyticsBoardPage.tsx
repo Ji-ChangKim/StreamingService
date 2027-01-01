@@ -2,6 +2,7 @@ import { applyPageSeo } from '../../../utils/applyPageSeo';
 import { siteCanonical } from '../../../../../shared/siteSeo';
 import { useEffect, useMemo, useState } from 'react';
 import type { AnalyticsBoard, BoardPlatform } from '../../../../../shared/analyticsBoard';
+import { roomiestGame } from '../../../../../shared/analyticsBoard';
 import { activityStreamerPath } from '../../../../../shared/activitySeo';
 import { StreamerSearch } from './StreamerSearch';
 import { ChannelRows, ComboChart, Lede, Move, PlatformIcon, Seg, ShareBar, Sparkline, asOfLabel, needDays, subjectJosa, gamePath, linkProps, num, people, platformLine, tagPath, useHourlyData } from './boardParts';
@@ -79,10 +80,7 @@ export function AnalyticsBoardPage({ path, onNavigate }: { path: string; onNavig
     return `${top.label}에 가장 많고 ${low.label}에 가장 적었어요 (하루 평균 ${people(top.chzzk)} · ${people(low.chzzk)})`;
   })();
   const relaxedOpportunity = useMemo(() => {
-    const nowGames = data?.games.now || [];
-    const relaxed = nowGames
-      .filter((g) => g.competition === '여유' && g.broadcasts >= 2)
-      .sort((a, b) => (b.viewers / Math.max(1, b.broadcasts)) - (a.viewers / Math.max(1, a.broadcasts)))[0];
+    const relaxed = roomiestGame(data?.games.now || []);
     if (!relaxed) return null;
     const avgPerStream = Math.round(relaxed.viewers / Math.max(1, relaxed.broadcasts));
     return { name: relaxed.name, broadcasts: relaxed.broadcasts, avgPerStream, viewers: relaxed.viewers };

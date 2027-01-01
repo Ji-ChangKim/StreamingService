@@ -25,8 +25,9 @@ export function bestPhrase(guide: GameGuide): string | null {
 export function gameLede(guide: GameGuide): string | null {
   const best = bestPhrase(guide);
   if (!best) return null;
-  if (!guide.busiest) return `방송 1개당 시청자가 가장 많은 때는 ${best}예요.`;
+  if (!guide.busiest) return `방송이 적은 시간 중에서는 ${best}에 방송 1개당 시청자가 가장 많아요.`;
   const busy = `${GUIDE_DAYS[guide.busiest.day]}요일 ${hourLabel(guide.busiest.hour)}`;
-  return `시청자가 가장 많이 몰리는 때는 ${busy}지만 방송도 그만큼 많아요. 방송 1개당 시청자가 가장 많은 때는 ${best}예요.`;
+  const crowded = guide.heat.broadcasts[guide.busiest.day][guide.busiest.hour] > guide.best[0].broadcasts;
+  return `시청자가 가장 많이 몰리는 때는 ${busy}${crowded ? '지만 방송도 그만큼 많아요' : '예요'}. 방송이 적은 시간 중에서는 ${best}에 방송 1개당 시청자가 가장 많아요.`;
 }
 export const gameHeading = (guide: GameGuide) => { const best = bestPhrase(guide); return best ? `신입이라면 ${best}를 노려 보세요` : '언제 켜면 좋을까요'; };

@@ -31,7 +31,7 @@ function When({ guide }: { guide: GameGuide }) {
     <div className="gg-shead"><div><span className="gg-label">최근 4주 · 한국 시간</span><h2 id="gg-when">{gameHeading(guide)}</h2></div>
       <div className="gg-seg" role="group" aria-label="지도 기준">{(['per', 'broadcasts', 'viewers'] as const).map((m) => <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>{{ per: '방송 1개당 시청자', broadcasts: '방송 수', viewers: '전체 시청자' }[m]}</button>)}</div></div>
     {guide.best.length > 0 && <><p className="gg-sub">덜 붐비는 시간 TOP {guide.best.length}</p>
-      <ol className="gg-slots">{guide.best.map((b, i) => <li key={`${b.day}-${b.start}`} className={i === 0 ? 'best' : ''}><span className="n">{i + 1}</span><b>{slotLabel(b.day, b.start)}</b><span>방송 1개당 <strong>{num(b.per)}명</strong> · 방송 {b.broadcasts}개{b.note && <><br />{b.note}</>}</span></li>)}</ol></>}
+      <ol className="gg-slots">{guide.best.map((b, i) => <li key={`${b.day}-${b.start}`} className={i === 0 ? 'best' : ''}><span className="n">{i + 1}</span><b>{slotLabel(b.day, b.start)}</b><span>방송 1개당 <strong>{num(b.per)}명</strong> · 방송 {b.broadcasts}개{b.newcomer && <><br />신입 방송 {b.newcomer.streams}회는 보통 <strong>{num(b.newcomer.viewers)}명</strong></>}{b.note && <><br />{b.note}</>}</span></li>)}</ol></>}
     <div className="gg-scroll"><div className="gg-heat" role="img" aria-label={`요일·시간대별 ${label}`}>
       <span />{Array.from({ length: 24 }, (_, h) => <span key={h} className="h">{h % 3 === 0 ? h : ''}</span>)}
       {grid.flatMap((row, d) => [<span key={`d${d}`} className="d">{GUIDE_DAYS[d]}</span>, ...row.map((v, h) => {

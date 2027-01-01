@@ -47,7 +47,7 @@ test('결론 문장: 평일 같은 시간이면 "평일 오후 2~5시"로 묶고
   const g = board.gameGuideFrom(rows, slots, now);
   assert.equal(text.bestPhrase(g), '평일 오후 2~5시');
   assert.equal(text.gameHeading(g), '신입이라면 평일 오후 2~5시를 노려 보세요');
-  assert.match(text.gameLede(g), /^시청자가 가장 많이 몰리는 때는 .요일 밤 \d+시지만 방송도 그만큼 많아요\. 방송 1개당 시청자가 가장 많은 때는 평일 오후 2~5시예요\.$/);
+  assert.match(text.gameLede(g), /^시청자가 가장 많이 몰리는 때는 .요일 밤 \d+시지만 방송도 그만큼 많아요\. 방송이 적은 시간 중에서는 평일 오후 2~5시에 방송 1개당 시청자가 가장 많아요\.$/);
   assert.equal(text.hourRange(21), '밤 9~12시');
   assert.equal(text.slotLabel(1, 14), '화 오후 2~5시');
 });
@@ -66,4 +66,30 @@ test('큰 방송 하나가 덜 붐비는 시간을 차지하지 않는다(가운
   const g = board.gameGuideFrom([...rows.filter((r) => { const k = new Date(Date.parse(r.scheduled_at) + 9 * 3600000); return !((k.getUTCDay() + 6) % 7 === 0 && k.getUTCHours() >= 8 && k.getUTCHours() <= 10); }), ...extra], slots, now);
   assert.ok(g.heat.per[0][9] <= 100); // 평균이면 2만 명이 넘지만 가운데 값은 50
   assert.ok(!g.best.some((b) => b.day === 0 && b.start >= 6 && b.start <= 10));
+});
+
+test('시청자가 많아도 방송이 평소보다 많은 시간은 덜 붐비는 시간으로 권하지 않는다', () => {
+  const { slots, rows, now } = fixture();
+  // 밤 9~11시(방송 12개)의 방송 1개당 시청자를 가장 높게 만든다.
+  const loud = rows.map((r) => (new Date(Date.parse(r.scheduled_at) + 9 * 3600000).getUTCHours() >= 21 ? { ...r, viewers: 5000 } : r));
+  const g = board.gameGuideFrom(loud, slots, now);
+  assert.equal(g.best.length, 3);
+  assert.ok(g.best.every((b) => b.start === 14 && b.broadcasts === 4));
+});
+
+test('통계 요약과 카드가 쓰는 여유 게임은 1위 게임도 포함해 방송당 시청자가 가장 많은 게임이다', () => {
+  const { roomiestGame } = load(path.join(root, 'shared/analyticsBoard.ts'));
+  const game = (name, viewers, broadcasts, competition = '여유') => ({ name, viewers, broadcasts, competition });
+  assert.equal(roomiestGame([game('로스트아크', 11181, 8), game('메이플스토리', 7100, 6), game('혼자', 9000, 1), game('혼잡', 90000, 9, '혼잡')]).name, '로스트아크');
+  assert.equal(roomiestGame([]), null);
+});
+
+test('신입 시간대 기록: 같은 요일·시간·게임의 방송별 평균 가운데 값, 표본이 적으면 비운다', async () => {
+  const at = (h, m = 0) => new Date(Date.UTC(2026, 10, 3, h - 9, m)).toISOString(); // 11/3(화) 한국 시간
+  const row = (key, stream, h, viewers, category_name = '리그 오브 레전드') => ({ at: at(h), channel_key: key, stream_id: stream, category_name, viewers });
+  const samples = [row('CHZZK:a', '1', 14, 10), row('CHZZK:a', '1', 15, 20), row('CHZZK:b', '2', 16, 30), row('CHZZK:b', '4', 15, 999, '토크'), row('CHZZK:b', '5', 18, 999)];
+  const snaps = [row('CHZZK:a', '3', 16, 5000)];
+  const db = { prepare: (sql) => ({ bind: () => ({ all: async () => ({ results: sql.includes('analytics_channel_samples') ? samples : snaps }) }), first: async () => 1, all: async () => ({ results: [] }) }) };
+  const out = await board.readNewcomerSlots(db, '리그 오브 레전드', ['CHZZK:a', 'CHZZK:b'], [{ day: 1, start: 14 }, { day: 1, start: 17 }], at(0));
+  assert.deepEqual(out, [{ streams: 3, viewers: 30 }, null]);
 });

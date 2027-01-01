@@ -1,6 +1,6 @@
 import type { AnalyticsChannelBoard, ChannelPeriod } from '../../../shared/analyticsBoard';
 import type { AnalyticsBoard, AnalyticsGameBoard, AnalyticsTagBoard, BoardChannel, BoardGame, BoardPlatform, BoardTrendPoint, Competition, GameGuide, GameGuideSlot } from '../../../shared/analyticsBoard';
-import { normalizeBoardTag } from '../../../shared/analyticsBoard';
+import { normalizeBoardTag, roomiestGame } from '../../../shared/analyticsBoard';
 import { activityChannelKey } from '../../../shared/broadcastActivity';
 import { readBoardProfiles, profileKeys, readPublicPortalProfilesBetween } from './portalProfileRepository';
 import { profileAgencyName } from '../../../shared/profilePresentation';
@@ -315,8 +315,8 @@ export async function getAnalyticsBoard(db: D1Database, platform: BoardPlatform,
   const summaryParts: string[] = [];
   if (top) summaryParts.push(`지금 가장 많이 보는 게임은 「${top.name}」${instrumental(top.name)}, 방송 ${won(top.broadcasts)}개에 ${won(top.viewers)}명이 보고 있어요.`);
   if (card?.usualDelta !== null && card?.usualDelta !== undefined && Math.abs(card.usualDelta) >= 5) summaryParts.push(`치지직 시청자는 평소 이 시간보다 ${Math.abs(card.usualDelta)}% ${card.usualDelta > 0 ? '많아요' : '적어요'}.`);
-  const roomy = gamesNow.slice(1, 10).find((game) => game.competition === '여유');
-  if (roomy) summaryParts.push(`상위 10개 게임 중 방송당 시청자가 가장 여유로운 곳은 「${roomy.name}」${copula(roomy.name)}.`);
+  const roomy = roomiestGame(gamesNow.slice(0, 10));
+  if (roomy) summaryParts.push(`상위 10개 게임 중 방송당 시청자가 가장 많은 곳은 「${roomy.name}」${copula(roomy.name)}.`);
 
   return {
     availability,
@@ -395,10 +395,11 @@ export async function getAnalyticsGameBoard(db: D1Database, name: string, now = 
   const chzzkSlots = [...new Set(runs.filter((run) => run.platform === 'CHZZK' && run.scheduled_at >= since28).map((run) => run.scheduled_at))];
   const base = gameGuideFrom(rows.filter((row) => row.platform === 'CHZZK' && (row.scheduled_at as string) >= since28), chzzkSlots, now);
   const [newcomers, alternatives] = await Promise.all([
-    readPublicPortalProfilesBetween(db, new Date(now - 90 * DAY).toISOString(), new Date(now).toISOString()).then((profiles) => readGameNewcomers(db, target, profiles, now)).catch(() => null),
+    readPublicPortalProfilesBetween(db, new Date(now - 90 * DAY).toISOString(), new Date(now).toISOString()).then((profiles) => readGameNewcomerRecords(db, target, profiles, now)).catch(() => null),
     base.best[0] ? readGameAlternatives(db, target, base.best[0], chzzkSlots).catch(() => null) : Promise.resolve(null),
   ]);
-  const guide: GameGuide = { ...base, newcomers, alternatives };
+  const slotRecords = newcomers && base.best.length ? await readNewcomerSlots(db, target, newcomers.keys, base.best, since28, now).catch(() => null) : null;
+  const guide: GameGuide = { ...base, best: base.best.map((slot, i) => ({ ...slot, newcomer: slotRecords?.[i] ?? null })), newcomers: newcomers?.data ?? null, alternatives };
   // 지금 경쟁: 같은 요일·시간의 4주 평균 방송 1개당 시청자와 비교(1.2배 이상 여유, 0.8배 이하 혼잡).
   const nowPer = current?.perBroadcast ?? null;
   const competition: Competition = nowPer === null ? '경쟁 없음' : guide.usualPer ? (nowPer >= guide.usualPer * 1.2 ? '여유' : nowPer <= guide.usualPer * 0.8 ? '혼잡' : '보통') : current?.competition || '보통';
@@ -644,20 +645,21 @@ export function gameGuideFrom(rows: SnapshotRow[], slots: string[], now: number)
   const per = lists.map((row, d) => row.map((list, h) => (broadcasts[d][h] >= 3 && list.length ? Math.round(median(list) as number) : null)));
   // 지금 경쟁 비교용 평균(지금 숫자가 평균이라 같은 기준으로 비교한다).
   const perMean = sumV.map((row, d) => row.map((v, h) => (broadcasts[d][h] >= 3 && sumN[d][h] ? Math.round(v / sumN[d][h]) : null)));
+  // 덜 붐비는 시간 후보: 비교할 수 있는 칸(방송 3개 이상)의 가운데 값보다 방송이 많지 않은 구간만. 시청자가 많아도 방송이 몰리는 시간은 권하지 않는다.
+  const midN = median(broadcasts.flatMap((row, d) => row.filter((_, h) => per[d][h] !== null))) || 0;
   const windows: GameGuideSlot[] = [];
   for (let d = 0; d < 7; d += 1) for (let h = 0; h <= 21; h += 1) {
     if ([0, 1, 2].some((i) => per[d][h + i] === null)) continue;
     // 구간 값 = 세 칸 가운데 값의 평균(한 칸만 좋은 구간이 이웃 구간까지 끌어올리지 않게).
     windows.push({ day: d, start: h, per: Math.round([0, 1, 2].reduce((sum, i) => sum + (per[d][h + i] as number), 0) / 3), broadcasts: Math.round([0, 1, 2].reduce((s, i) => s + broadcasts[d][h + i], 0) / 3 * 10) / 10, viewers: Math.round([0, 1, 2].reduce((s, i) => s + viewers[d][h + i], 0) / 3), note: '' });
   }
-  windows.sort((a, b) => b.per - a.per);
+  const quiet = windows.filter((w) => w.broadcasts <= midN).sort((a, b) => b.per - a.per);
   const best: GameGuideSlot[] = [];
-  for (const w of windows) { if (best.length >= 3) break; if (!best.some((b) => b.day === w.day && Math.abs(b.start - w.start) < 3)) best.push(w); }
-  const valid = per.flatMap((row, d) => row.map((p, h) => (p === null ? null : { v: viewers[d][h], n: broadcasts[d][h] }))).filter((x): x is { v: number; n: number } => x !== null);
-  const midV = median(valid.map((x) => x.v)) || 0, midN = median(valid.map((x) => x.n)) || 0;
+  for (const w of quiet) { if (best.length >= 3) break; if (!best.some((b) => b.day === w.day && Math.abs(b.start - w.start) < 3)) best.push(w); }
+  const midV = median(viewers.flatMap((row, d) => row.filter((_, h) => per[d][h] !== null))) || 0;
   if (best.length) {
     const fewest = best.reduce((a, b) => (b.broadcasts < a.broadcasts ? b : a));
-    for (const b of best) b.note = b === fewest && best.length > 1 ? '방송이 가장 적은 시간이에요' : b.viewers >= midV && b.broadcasts <= midN ? '시청자는 많은 편인데 방송은 적어요' : '';
+    for (const b of best) b.note = b === fewest && best.length > 1 ? '추천 시간 중 방송이 가장 적어요' : b.viewers >= midV ? '시청자는 많은 편인데 방송은 적어요' : '';
   }
   const top = viewers.flatMap((row, d) => row.map((v, h) => ({ v, d, h }))).sort((a, b) => b.v - a.v)[0];
   const today = kstDate(now);
@@ -698,7 +700,8 @@ export async function readIndexableGames(db: D1Database, now = Date.now()): Prom
 }
 
 // 신입(데뷔 90일 이내 등록 버튜버)의 이 게임 방송: 일일 요약(0066) 방송별 기록. 3명 미만이면 null(섹션 숨김).
-export async function readGameNewcomers(db: D1Database, target: string, profiles: Array<{ slug: string; displayName: string; avatarUrl: string; platform: string; channelUrl: string; startAtUtc: string; debutDate: string }>, now = Date.now()): Promise<GameGuide['newcomers']> {
+type NewcomerProfile = { slug: string; displayName: string; avatarUrl: string; platform: string; channelUrl: string; startAtUtc: string; debutDate: string };
+async function readGameNewcomerRecords(db: D1Database, target: string, profiles: NewcomerProfile[], now = Date.now()): Promise<{ data: NonNullable<GameGuide['newcomers']>; keys: string[] } | null> {
   const byKey = new Map<string, (typeof profiles)[number]>();
   for (const p of profiles) { const key = p.platform === 'CHZZK' || p.platform === 'SOOP' ? activityChannelKey(p.platform, p.channelUrl) : null; if (key) byKey.set(key, p); }
   if (byKey.size < 3) return null;
@@ -726,7 +729,33 @@ export async function readGameNewcomers(db: D1Database, target: string, profiles
   const all = [...people.values()].flatMap((p) => p.avgs);
   const list = [...people.entries()].map(([key, p]) => { const prof = byKey.get(key)!; return { slug: prof.slug, name: prof.displayName, imageUrl: prof.avatarUrl || '', debutAt: prof.startAtUtc || `${prof.debutDate}T00:00:00+09:00`, streams: p.streams, avgViewers: p.avgs.length ? Math.round(p.avgs.reduce((a, b) => a + b, 0) / p.avgs.length) : null }; })
     .sort((a, b) => (b.avgViewers ?? -1) - (a.avgViewers ?? -1) || b.streams - a.streams).slice(0, 10); // 평균 시청자 많은 순(같으면 방송 많은 순), 10명까지
-  return { people: people.size, streams: [...people.values()].reduce((s, p) => s + p.streams, 0), avgViewers: all.length ? Math.round(median(all) as number) : null, minutes: [...people.values()].reduce((s, p) => s + p.minutes, 0), list };
+  return { keys: [...people.keys()], data: { people: people.size, streams: [...people.values()].reduce((s, p) => s + p.streams, 0), avgViewers: all.length ? Math.round(median(all) as number) : null, minutes: [...people.values()].reduce((s, p) => s + p.minutes, 0), list } };
+}
+
+// 덜 붐비는 시간마다 신입이 실제로 얻은 시청자: 방송별 평균의 가운데 값. 방송 3회·채널 2개 미만이면 null.
+export async function readNewcomerSlots(db: D1Database, target: string, keys: string[], slots: Array<{ day: number; start: number }>, since: string, now = Date.now()): Promise<Array<{ streams: number; viewers: number } | null>> {
+  const rows: Array<{ at: string; channel_key: string; stream_id: string; category_name: string; viewers: number }> = [];
+  const samples = await channelSamplesReady(db, now);
+  for (let i = 0; i < keys.length; i += 90) {
+    const part = keys.slice(i, i + 90);
+    const queries = [db.prepare(`SELECT r.scheduled_at AS at, s.channel_key, s.stream_id, s.category_name, s.viewers FROM analytics_broadcast_snapshots s JOIN analytics_broadcast_runs r ON r.run_id = s.run_id
+      WHERE ${LIVE} AND r.scheduled_at >= ? AND s.channel_key COLLATE NOCASE IN (${inList(part)})`).bind(since, ...part)];
+    if (samples) queries.push(db.prepare(`SELECT sampled_at AS at, channel_key, stream_id, category_name, viewers FROM analytics_channel_samples WHERE sampled_at >= ? AND channel_key IN (${inList(part)})`).bind(since, ...part));
+    for (const result of await Promise.all(queries.map((q) => q.all<(typeof rows)[number]>()))) rows.push(...(result.results || []));
+  }
+  const game = rows.filter((row) => gameName(row.category_name) === target);
+  return slots.map((slot) => {
+    const streams = new Map<string, { sum: number; n: number }>();
+    const channels = new Set<string>();
+    for (const row of game) {
+      const hour = kstHour(row.at);
+      if (MONDAY0(row.at) !== slot.day || hour < slot.start || hour >= slot.start + 3) continue;
+      const key = `${row.channel_key.toLowerCase()}|${row.stream_id}`;
+      const entry = streams.get(key) || { sum: 0, n: 0 }; entry.sum += row.viewers; entry.n += 1; streams.set(key, entry);
+      channels.add(row.channel_key.toLowerCase());
+    }
+    return streams.size >= 3 && channels.size >= 2 ? { streams: streams.size, viewers: Math.round(median([...streams.values()].map((e) => e.sum / e.n)) as number) } : null;
+  });
 }
 
 // 같은 시간 다른 게임: 1위 구간(요일·3시간)의 최근 4주 정각 기록. 평균 방송 2개 이상인 게임만, 최대 5개(이 게임 포함).
