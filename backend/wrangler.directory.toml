@@ -1,0 +1,17 @@
+# Dedicated private bucket shared only with the production portal.
+name = "vdebut-directory"
+main = "src/directoryWorker.ts"
+compatibility_date = "2025-06-01"
+workers_dev = false
+preview_urls = false
+
+[[r2_buckets]]
+binding = "STREAMER_DIRECTORY"
+bucket_name = "vdebut-streamer-directory"
+
+[vars]
+# Keep external polling off until the permitted request rate is confirmed.
+CHZZK_PAGES_PER_RUN = "0"
+
+[triggers]
+crons = ["3-58/5 * * * *", "1 18 * * *"]

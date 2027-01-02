@@ -1,6 +1,8 @@
 import type { StatisticsStreamer, StatisticsStreamerSearchResponse } from '../../../shared/statisticsStreamerSearch';
 import { normalizeStreamerQuery } from '../../../shared/statisticsStreamerSearch';
 import { searchExternalPlatforms } from './externalPlatformSearchService';
+import { enqueue, searchDirectory } from '../directory/repository';
+import type { Row } from '../directory/packed';
 
 interface StreamerSearchRow {
   id: number;
@@ -51,7 +53,10 @@ export async function searchStatisticsStreamers(
   db: D1Database,
   input: string,
   includeExternal: boolean = true,
-  platform: 'ALL' | 'CHZZK' | 'SOOP' = 'ALL'
+  platform: 'ALL' | 'CHZZK' | 'SOOP' = 'ALL',
+  directory?: R2Bucket,
+  wait?: (promise: Promise<unknown>) => void,
+  onLookup?: (result: 'hit' | 'miss' | 'unavailable') => void
 ): Promise<StatisticsStreamerSearchResponse> {
   const query = normalizeStreamerQuery(input);
   if (!query) return { query: '', streamers: [], hasMore: false };
@@ -73,7 +78,24 @@ export async function searchStatisticsStreamers(
     ? searchExternalPlatforms(input, 5)
     : Promise.resolve([]);
 
-  const [dbResult, externalItems] = await Promise.all([
+  // An unavailable or slow optional index must never take down the existing search.
+  const directoryPromise = async (): Promise<Row[]> => {
+    if (!directory || !includeExternal) return [];
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const rows = await Promise.race([
+        searchDirectory(directory, query, platform),
+        new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), 1500); }),
+      ]);
+      onLookup?.(rows === null ? 'unavailable' : rows.length ? 'hit' : 'miss');
+      return rows ?? [];
+    } catch (err) {
+      onLookup?.('unavailable');
+      console.warn('[Directory] search unavailable', String(err));
+      return [];
+    } finally { if (timer !== undefined) clearTimeout(timer); }
+  };
+  const [dbResult, externalItems, indexed] = await Promise.all([
     dbPromise.catch((err) => {
       console.error('[searchStatisticsStreamers] DB search error:', err);
       return { results: [] };
@@ -82,6 +104,7 @@ export async function searchStatisticsStreamers(
       console.warn('[searchStatisticsStreamers] External search error:', err);
       return [];
     }),
+    directoryPromise(),
   ]);
 
   const registeredStreamers = (dbResult.results || []).map(toStreamer);
@@ -114,6 +137,31 @@ export async function searchStatisticsStreamers(
     }
   }
 
+  if (directory && wait) {
+    const known = new Map(indexed);
+    const discoveries: Row[] = [];
+    for (const item of externalItems) {
+      if (platform !== 'ALL' && platform !== item.platform) continue;
+      // Autocomplete suggestions aren't registrations. Persist only an exact
+      // platform-confirmed discovery, never the user's query or a fallback name.
+      if (item.verifiedName && normalizeStreamerQuery(item.verifiedName) === query &&
+        known.get(item.channelKey) !== item.verifiedName && !map.get(item.channelKey)?.isRegistered) {
+        discoveries.push([item.channelKey, item.verifiedName]);
+      }
+    }
+    if (discoveries.length) wait(enqueue(directory, discoveries, Date.now())
+      .catch(err => console.warn('[Directory] discovery write failed', String(err))));
+  }
+  for (const [key,name] of indexed) {
+    if (map.has(key)) continue;
+    const chzzk = key.startsWith('CHZZK:');
+    const id = key.split(':')[1];
+    map.set(key, {
+      id: 'directory:' + key, platform: chzzk ? 'CHZZK' : 'SOOP', channelKey: key, name,
+      channelUrl: chzzk ? 'https://chzzk.naver.com/' + id : 'https://www.sooplive.com/station/' + id,
+      imageUrl: null, profileSlug: null, isRegistered: false,
+    });
+  }
   const allStreamers = Array.from(map.values());
 
   // 4. 방송 통계 기록: 최근 30일 정각 회차에 잡힌 방송 수를 붙인다(검색 결과에서 '조회 내역'이 있는 채널을 앞에).

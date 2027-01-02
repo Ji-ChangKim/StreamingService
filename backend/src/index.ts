@@ -79,6 +79,7 @@ import { activityNoindex } from '../../shared/activitySeo';
 import { cheerApi, resetWeeklyCheers, WEEKLY_RESET_CRON } from './services/cheerService';
 
 type Bindings = {
+  STREAMER_DIRECTORY?: R2Bucket;
   PORTAL_ENABLED?: string;
   DB: D1Database;
   __STATIC_CONTENT: any;
@@ -1060,8 +1061,15 @@ app.get('/api/analytics/streamers/search', async (c) => {
   try {
     // 같은 검색어는 5분 동안 엣지에 저장해 외부 플랫폼 검색(1~3초)을 반복하지 않는다.
     const key = new URL('/api/analytics/streamers/search', c.req.url);
-    key.search = new URLSearchParams({ q: normalizeStreamerQuery(query), external: String(includeExternal), platform, v: '2' }).toString();
-    return await publicResponseCache(c.req.raw, key, 300, async () => c.json(await searchStatisticsStreamers(c.env.DB, query, includeExternal, platform as 'ALL' | 'CHZZK' | 'SOOP')), (promise) => c.executionCtx.waitUntil(promise));
+    key.search = new URLSearchParams({ q: normalizeStreamerQuery(query), external: String(includeExternal), platform, v: c.env.STREAMER_DIRECTORY ? '3' : '2' }).toString();
+    const wait = (promise: Promise<unknown>) => c.executionCtx.waitUntil(promise);
+    return await publicResponseCache(c.req.raw, key, 300, async () => {
+      const results = await searchStatisticsStreamers(
+        c.env.DB, query, includeExternal, platform as 'ALL' | 'CHZZK' | 'SOOP', c.env.STREAMER_DIRECTORY, wait,
+        result => c.header('X-VD-Directory', result)
+      );
+      return c.json(results);
+    }, wait);
   } catch (error) {
     console.error('[Statistics] Streamer search failed', String(error));
     return c.json({ error: '스트리머 정보를 불러오지 못했습니다.' }, 503);

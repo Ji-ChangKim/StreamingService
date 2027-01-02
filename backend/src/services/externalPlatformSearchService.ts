@@ -12,6 +12,7 @@ export interface ExternalStreamerItem {
   isRegistered: boolean;
   isLive: boolean;
   followerCount?: number;
+  verifiedName?: string;
 }
 
 const DEFAULT_FETCH_HEADERS = {
@@ -50,6 +51,7 @@ export async function searchChzzkChannels(query: string, limit: number = 6): Pro
         platform: 'CHZZK' as const,
         channelKey: `CHZZK:${channelId.toLowerCase()}`,
         name: channel.channelName || trimmed,
+        verifiedName: channel.channelName,
         channelUrl: `https://chzzk.naver.com/${channelId}`,
         imageUrl: channel.channelImageUrl || null,
         profileSlug: null,
@@ -100,6 +102,7 @@ export async function searchSoopChannels(query: string, limit: number = 6): Prom
         platform: 'SOOP' as const,
         channelKey: `SOOP:${userId.toLowerCase()}`,
         name: item.user_nick || userId,
+        verifiedName: item.user_nick,
         channelUrl: `https://www.sooplive.com/station/${userId}`,
         imageUrl: logo,
         profileSlug: null,
